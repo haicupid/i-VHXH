@@ -1,6 +1,64 @@
-﻿<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>i-TDHVB – Theo dõi hạn văn bản</title><meta name="description" content="i-TDHVB – Theo dõi hạn văn bản: giới thiệu ứng dụng và cách sử dụng dữ liệu Google."><link rel="stylesheet" href="../assets/style.css"><script src="../assets/theme.js"></script></head><body><header><nav aria-label="Điều hướng"><strong>i-TDHVB – Theo dõi hạn văn bản</strong><a href="./">Trang chủ / Home</a><a href="quyen-rieng-tu/">Quyền riêng tư / Privacy</a><a href="dieu-khoan/">Điều khoản / Terms</a></nav></header><main class="wrap page-content"><div class="prose"><section class="panel"><p class="note">ỨNG DỤNG HỖ TRỢ QUẢN LÝ CÔNG VIỆC</p><h1>i-TDHVB – Theo dõi hạn văn bản</h1><p>i-TDHVB là ứng dụng hỗ trợ cá nhân và đơn vị theo dõi thời hạn xử lý văn bản đến, văn bản đi, mốc hạn và lịch công tác. Ứng dụng có bản Windows và Web, cho phép người dùng truy cập dữ liệu của chính mình trên nhiều thiết bị bằng cùng tài khoản Google.</p><p><strong>Trang giới thiệu này hoàn toàn công khai, không yêu cầu đăng nhập.</strong> Đăng nhập chỉ cần thiết khi sử dụng các chức năng nghiệp vụ.</p><a class="btn" href="quyen-rieng-tu/">Đọc chính sách quyền riêng tư</a></section><h2>Ứng dụng làm được gì?</h2><div class="grid"><section class="panel"><h3>Văn bản và thời hạn</h3><p>Ghi nhận số, ký hiệu, trích yếu, hạn xử lý và trạng thái. Hỗ trợ nhận dạng thông tin từ văn bản để người dùng kiểm tra trước khi lưu.</p></section><section class="panel"><h3>Lịch và email nhắc hạn</h3><p>Quản lý lịch, mốc hạn và gửi thư nhắc việc theo cài đặt của người dùng.</p></section><section class="panel"><h3>Đồng bộ đa thiết bị</h3><p>Dùng chung bảng Google Sheets của tài khoản trên Windows và Web. Bản Windows có đường dẫn và mã QR để mở Web trên điện thoại.</p></section><section class="panel"><h3>Quản lý quyền</h3><p>Quản trị viên cấp, khóa, mở khóa và đặt thời hạn sử dụng theo tài khoản. Quản trị quyền không phải quyền đọc bảng văn bản của người dùng.</p></section></div><section class="panel"><h2>Vì sao ứng dụng cần quyền Google?</h2><p>Google Sign-In (OpenID và email) xác minh tài khoản, xác định đúng người dùng và quyền sử dụng. Google Sheets cho phép tạo, đọc, cập nhật bảng theo dõi của người dùng để đồng bộ. Apps Script thực thi chức năng nghiệp vụ, quản lý lịch chạy tự động, gửi email nhắc hạn và gọi dịch vụ xác minh quyền.</p><p>Ứng dụng không yêu cầu đọc hộp thư Gmail. i-TDHVB không phải kho lưu trữ PDF hoặc Word gốc. Chi tiết các quyền và cách xử lý dữ liệu được nêu trong <a href="quyen-rieng-tu/">chính sách quyền riêng tư</a>.</p></section><section class="panel"><h2>Bắt đầu sử dụng</h2><p>Liên hệ nhà phát triển để đăng ký và nhận hướng dẫn cài đặt. Đăng nhập bằng tài khoản Google của mình; kiểm tra thông tin quyền truy cập trước khi đồng ý. Phiên bản đang thử nghiệm có kiểm soát, chưa được Google xác minh OAuth đầy đủ.</p><p><a href="https://script.google.com/macros/s/AKfycbzh4QgoZoDBKTqk0siamsLvtOLo3yYY9Wq5WTqeDoYsdA3Ny2jJpdLpOpF7JUl9aIGrtw/exec">Mở ứng dụng Web (yêu cầu đăng nhập Google)</a> · <a href="mailto:mqh7689@gmail.com">Liên hệ hỗ trợ</a></p></section><section class="en" lang="en"><h2>i-TDHVB – Theo dõi hạn văn bản — About the application</h2><p>i-TDHVB is a document deadline and work-tracking application for Windows and web browsers. It helps users record document metadata, due dates, progress, calendar entries and reminders. This public homepage is accessible without signing in. Only the separate application requires Google sign-in.</p><p>Google OpenID and email identify the user and their license. Google Sheets access allows the application to create, read and update the user's tracking spreadsheet and synchronize it across devices. Apps Script permissions support backend functions, automated reminder triggers, sending reminder email and outbound identity and license verification requests. The app does not request Gmail inbox-reading access or act as a repository for original PDF/Word files.</p><p>Read the <a href="quyen-rieng-tu/">Privacy Policy (Vietnamese and English)</a> for details about Google data access, storage, sharing, retention and deletion. The application is in controlled testing and has not completed Google OAuth verification.</p></section><section class="panel" id="ocr-info">
+﻿<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>i-TDHVB – Theo dõi hạn văn bản</title><meta name="description" content="i-TDHVB – Theo dõi hạn văn bản: giới thiệu ứng dụng và cách sử dụng dữ liệu Google."><link rel="stylesheet" href="../assets/style.css"><script src="../assets/theme.js"></script><style id="tdhvb-nav-style">
+body > header {
+    padding: 0;
+    border-bottom: 1px solid rgba(128,150,170,.22);
+}
+body > header nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+body > header nav > strong,
+body > header nav > .brand {
+    margin-right: auto;
+    font-size: 18px;
+    font-weight: 750;
+    letter-spacing: .3px;
+}
+body > header nav > a:not(.brand) {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 14px;
+    border: 1px solid rgba(128,150,170,.22);
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background .2s;
+}
+body > header nav > a:hover {
+    background: rgba(56,189,248,.12);
+}
+body > footer {
+    max-width: 1200px;
+    margin: 24px auto 0;
+    padding: 24px;
+    line-height: 1.8;
+    border-top: 1px solid rgba(128,150,170,.22);
+}
+@media (max-width: 700px) {
+    body > header nav {
+        padding: 16px;
+        gap: 8px;
+    }
+    body > header nav > strong,
+    body > header nav > .brand {
+        flex-basis: 100%;
+        margin-bottom: 8px;
+    }
+    body > header nav > a:not(.brand) {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+}
+</style></head><body><header><nav aria-label="Điều hướng"><strong>i-TDHVB – Theo dõi hạn văn bản</strong><a href="./">Trang chủ / Home</a><a href="quyen-rieng-tu/">Quyền riêng tư / Privacy</a><a href="dieu-khoan/">Điều khoản / Terms</a></nav></header><main class="wrap page-content"><div class="prose"><section class="panel"><p class="note">ỨNG DỤNG HỖ TRỢ QUẢN LÝ CÔNG VIỆC</p><h1>i-TDHVB – Theo dõi hạn văn bản</h1><p>i-TDHVB là ứng dụng hỗ trợ cá nhân và đơn vị theo dõi thời hạn xử lý văn bản đến, văn bản đi, mốc hạn và lịch công tác. Ứng dụng có bản Windows và Web, cho phép người dùng truy cập dữ liệu của chính mình trên nhiều thiết bị bằng cùng tài khoản Google.</p><p><strong>Trang giới thiệu này hoàn toàn công khai, không yêu cầu đăng nhập.</strong> Đăng nhập chỉ cần thiết khi sử dụng các chức năng nghiệp vụ.</p><a class="btn" href="quyen-rieng-tu/">Đọc chính sách quyền riêng tư</a></section><h2>Ứng dụng làm được gì?</h2><div class="grid"><section class="panel"><h3>Văn bản và thời hạn</h3><p>Ghi nhận số, ký hiệu, trích yếu, hạn xử lý và trạng thái. Hỗ trợ nhận dạng thông tin từ văn bản để người dùng kiểm tra trước khi lưu.</p></section><section class="panel"><h3>Lịch và email nhắc hạn</h3><p>Quản lý lịch, mốc hạn và gửi thư nhắc việc theo cài đặt của người dùng.</p></section><section class="panel"><h3>Đồng bộ đa thiết bị</h3><p>Dùng chung bảng Google Sheets của tài khoản trên Windows và Web. Bản Windows có đường dẫn và mã QR để mở Web trên điện thoại.</p></section><section class="panel"><h3>Quản lý quyền</h3><p>Quản trị viên cấp, khóa, mở khóa và đặt thời hạn sử dụng theo tài khoản. Quản trị quyền không phải quyền đọc bảng văn bản của người dùng.</p></section></div><section class="panel"><h2>Vì sao ứng dụng cần quyền Google?</h2><p>Google Sign-In (OpenID và email) xác minh tài khoản, xác định đúng người dùng và quyền sử dụng. Google Sheets cho phép tạo, đọc, cập nhật bảng theo dõi của người dùng để đồng bộ. Apps Script thực thi chức năng nghiệp vụ, quản lý lịch chạy tự động, gửi email nhắc hạn và gọi dịch vụ xác minh quyền.</p><p>Ứng dụng không yêu cầu đọc hộp thư Gmail. i-TDHVB không phải kho lưu trữ PDF hoặc Word gốc. Chi tiết các quyền và cách xử lý dữ liệu được nêu trong <a href="quyen-rieng-tu/">chính sách quyền riêng tư</a>.</p></section><section class="panel"><h2>Bắt đầu sử dụng</h2><p>Liên hệ nhà phát triển để đăng ký và nhận hướng dẫn cài đặt. Đăng nhập bằng tài khoản Google của mình; kiểm tra thông tin quyền truy cập trước khi đồng ý. Phiên bản đang thử nghiệm có kiểm soát, chưa được Google xác minh OAuth đầy đủ.</p><p><a href="https://script.google.com/macros/s/AKfycbzh4QgoZoDBKTqk0siamsLvtOLo3yYY9Wq5WTqeDoYsdA3Ny2jJpdLpOpF7JUl9aIGrtw/exec">Mở ứng dụng Web (yêu cầu đăng nhập Google)</a> · <a href="mailto:mqh7689@gmail.com">Liên hệ hỗ trợ</a></p></section><section class="en" lang="en"><h2>i-TDHVB – Theo dõi hạn văn bản — About the application</h2><p>i-TDHVB is a document deadline and work-tracking application for Windows and web browsers. It helps users record document metadata, due dates, progress, calendar entries and reminders. This public homepage is accessible without signing in. Only the separate application requires Google sign-in.</p><p>Google OpenID and email identify the user and their license. Google Sheets access allows the application to create, read and update the user's tracking spreadsheet and synchronize it across devices. Apps Script permissions support backend functions, automated reminder triggers, sending reminder email and outbound identity and license verification requests. The app does not request Gmail inbox-reading access or act as a repository for original PDF/Word files.</p><p>Read the <a href="quyen-rieng-tu/">Privacy Policy (Vietnamese and English)</a> for details about Google data access, storage, sharing, retention and deletion. The application is in controlled testing and has not completed Google OAuth verification.</p></section><section class="panel" id="ocr-info">
 <h2>Phạm vi sử dụng công nghệ OCR</h2>
 <p>Chức năng OCR phục vụ nhận dạng và trích xuất thông tin từ văn bản để người dùng kiểm tra trước khi lưu. i-TDHVB không cung cấp chức năng tạo hoặc chỉnh sửa hình ảnh bằng AI.</p>
 <h2 lang="en">OCR functionality</h2>
 <p lang="en">OCR is used to recognize and extract document information for user review before saving. i-TDHVB does not provide AI image generation or image editing features.</p>
 </section></div></main><footer><div class="foot"><strong>i-TDHVB – Theo dõi hạn văn bản</strong><br>Nhà phát triển / Developer: Mạc Quang Hải · <a href="mailto:mqh7689@gmail.com">mqh7689@gmail.com</a><br><a href="quyen-rieng-tu/">Chính sách quyền riêng tư / Privacy Policy</a> · <a href="dieu-khoan/">Điều khoản / Terms</a></div></footer></body></html>
+
