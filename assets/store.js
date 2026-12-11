@@ -1,0 +1,92 @@
+import { firebaseConfig } from '../config.js';
+import { sorted, sameApp } from './model.js';
+
+const localhost = ['localhost', '127.0.0.1', '[::1]'].includes(
+  location.hostname,
+);
+const privatePreview =
+  document.querySelector('meta[name="ivhxh-preview"]')?.content === 'demo';
+export const mode = firebaseConfig
+  ? 'firebase'
+  : localhost || privatePreview
+    ? 'demo'
+    : 'inactive';
+const demoKey = 'ivhxh.preview.catalog.v1';
+
+async function demoStore() {
+  const { demoApps } = await import('./demo.js');
+  function readCatalog() {
+    try {
+      const value = JSON.parse(localStorage.getItem(demoKey));
+      return Array.isArray(value) ? value : demoApps;
+    } catch {
+      return demoApps;
+    }
+  }
+  let apps = readCatalog();
+  const subscriptions = new Set();
+  function notify() {
+    for (const callback of subscriptions) callback(sorted(apps));
+  }
+  window.addEventListener('storage', (event) => {
+    if (event.key !== demoKey && event.key !== null) return;
+    apps = readCatalog();
+    notify();
+  });
+  function save(next) {
+    localStorage.setItem(demoKey, JSON.stringify(next));
+    apps = next;
+    notify();
+  }
+  function watch(callback) {
+    subscriptions.add(callback);
+    callback(sorted(apps));
+    return () => subscriptions.delete(callback);
+  }
+  return {
+    watchPublic: (callback) =>
+      watch((list) => callback(list.filter((app) => app.published))),
+    watchAll: watch,
+    save: async (app, create, expected) => {
+      apps = readCatalog();
+      const previous = apps.find((item) => item.id === app.id);
+      if (!create && !sameApp(previous, expected))
+        throw Error(
+          'Ứng dụng đã thay đổi. Hãy mở lại từ danh sách để chỉnh sửa.',
+        );
+      if (create && previous) throw Error('Mã ứng dụng đã tồn tại.');
+      save([...apps.filter((item) => item.id !== app.id), app]);
+    },
+    remove: async (id, expected) => {
+      apps = readCatalog();
+      if (
+        !sameApp(
+          apps.find((app) => app.id === id),
+          expected,
+        )
+      )
+        throw Error(
+          'Ứng dụng đã thay đổi. Hãy kiểm tra danh sách trước khi xóa.',
+        );
+      save(apps.filter((app) => app.id !== id));
+    },
+    import: async (incoming) => {
+      apps = readCatalog();
+      if (incoming.some((row) => apps.some((app) => app.id === row.id)))
+        throw Error('Mã ứng dụng đã tồn tại. Bản sao lưu chưa được nhập.');
+      save([...apps, ...incoming]);
+    },
+  };
+}
+
+let storePromise;
+export function getStore() {
+  if (mode === 'inactive') return Promise.resolve(null);
+  storePromise ??=
+    mode === 'demo'
+      ? demoStore()
+      : import('./firebase.js').then((module) =>
+          module.connect(firebaseConfig),
+        );
+  return storePromise;
+}

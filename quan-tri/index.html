@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Cổng tra cứu công cụ số Văn hóa – Xã hội tại Phủ Thông, Thái Nguyên."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self'; font-src 'self'; img-src 'self' https:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <title>Quản trị | i-VHXH</title>
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+    <script src="../assets/theme.js"></script>
+    <link rel="stylesheet" href="../assets/style.css" />
+    <script type="module" src="../assets/main.js"></script>
+  </head>
+  <body data-page="admin">
+    <a class="skip-link" href="#main">Chuyển tới nội dung</a>
+    <header class="site-header"></header>
+    <main id="main" class="wrap page-content">
+      <h1>Quản trị danh mục</h1>
+      <p id="admin-status" class="status" role="status">
+        Đang kiểm tra cấu hình…
+      </p>
+      <div class="admin-toolbar">
+        <button class="button primary" id="login" type="button" hidden>
+          Đăng nhập bằng Google
+        </button>
+        <button class="button" id="logout" type="button" hidden>
+          Đăng xuất
+        </button>
+      </div>
+      <section id="dashboard" hidden>
+        <div class="panel">
+          <h2>Danh sách ứng dụng</h2>
+          <div class="admin-toolbar">
+            <button class="button primary" id="add-app" type="button">
+              Thêm ứng dụng
+            </button>
+            <button class="button" id="export-apps" type="button">
+              Xuất JSON
+            </button>
+            <button class="button" id="import-apps" type="button">
+              Nhập JSON
+            </button>
+            <input
+              type="file"
+              id="backup-file"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
+          <p id="admin-message" role="status" class="status"></p>
+          <ul class="admin-list" id="admin-list"></ul>
+        </div>
+        <div class="edit-layout" id="editor" hidden>
+          <form class="panel" id="app-form">
+            <h2 id="form-heading">Ứng dụng</h2>
+            <div class="form-grid">
+              <label
+                >Mã ứng dụng
+                <input
+                  name="id"
+                  placeholder="vi-du"
+                  pattern="[a-z0-9][a-z0-9\-]{0,63}"
+                  maxlength="64"
+                  required
+              /></label>
+              <label
+                >Thứ tự
+                <input
+                  name="order"
+                  type="number"
+                  min="0"
+                  max="999999"
+                  step="1"
+                  required
+              /></label>
+              <label
+                >Tên viết tắt <input name="short" maxlength="24" required
+              /></label>
+              <label
+                >Tên đầy đủ <input name="name" maxlength="100" required
+              /></label>
+              <label class="wide"
+                >Mô tả
+                <textarea
+                  name="description"
+                  rows="3"
+                  maxlength="480"
+                  required
+                ></textarea>
+              </label>
+              <label
+                >Icon
+                <select name="icon"></select
+              ></label>
+              <label
+                >Màu nhận diện
+                <select name="color"></select
+              ></label>
+              <label
+                >Banner có sẵn
+                <select name="bannerPreset"></select
+              ></label>
+              <label
+                >Hoặc URL banner
+                <input
+                  name="bannerUrl"
+                  type="url"
+                  maxlength="1024"
+                  placeholder="https://"
+              /></label>
+              <label>Phiên bản <input name="version" maxlength="40" /></label>
+              <label
+                >URL hướng dẫn
+                <input
+                  name="guideUrl"
+                  type="url"
+                  maxlength="1024"
+                  placeholder="https://"
+              /></label>
+              <label
+                >URL truy cập
+                <input
+                  name="accessUrl"
+                  type="url"
+                  maxlength="1024"
+                  placeholder="https://"
+              /></label>
+              <label
+                >URL tải Windows
+                <input
+                  name="downloadUrl"
+                  type="url"
+                  maxlength="1024"
+                  placeholder="https://"
+              /></label>
+              <div class="checks wide">
+                <label class="choice"
+                  ><input name="showAccess" type="checkbox" /> Bật nút truy
+                  cập</label
+                >
+                <label class="choice"
+                  ><input name="showDownload" type="checkbox" /> Bật nút tải
+                  Windows</label
+                >
+                <label class="choice"
+                  ><input name="published" type="checkbox" /> Công bố</label
+                >
+              </div>
+            </div>
+            <p id="form-message" role="status" class="status"></p>
+            <div class="admin-toolbar">
+              <button class="button primary" id="save-app" type="submit">
+                Lưu ứng dụng
+              </button>
+              <button class="button" id="cancel-edit" type="button">
+                Đóng
+              </button>
+            </div>
+          </form>
+          <aside class="preview-panel" aria-labelledby="preview-title">
+            <h2 id="preview-title">Xem trước thẻ</h2>
+            <div id="card-preview"></div>
+          </aside>
+        </div>
+      </section>
+      <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+        <form method="dialog">
+          <h2 id="confirm-title">Xác nhận</h2>
+          <p id="confirm-copy"></p>
+          <div class="admin-toolbar">
+            <button class="button" value="cancel" autofocus>Hủy</button>
+            <button class="button primary" id="confirm-action" value="confirm">
+              Xác nhận
+            </button>
+          </div>
+        </form>
+      </dialog>
+      <noscript>Vui lòng bật JavaScript để dùng trang quản trị.</noscript>
+    </main>
+    <footer class="site-footer"></footer>
+  </body>
+</html>

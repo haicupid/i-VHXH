@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Cổng tra cứu công cụ số Văn hóa – Xã hội tại Phủ Thông, Thái Nguyên."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self'; font-src 'self'; img-src 'self' https:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <title>Ứng dụng | i-VHXH</title>
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+    <script src="../assets/theme.js"></script>
+    <link rel="stylesheet" href="../assets/style.css" />
+    <script type="module" src="../assets/main.js"></script>
+  </head>
+  <body data-page="apps">
+    <a class="skip-link" href="#main">Chuyển tới nội dung</a>
+    <header class="site-header"></header>
+    <main id="main" class="wrap page-content">
+      <h1>Ứng dụng</h1>
+      <div class="search-box">
+        <label class="sr-only" for="app-search">Tìm kiếm ứng dụng</label>
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="10" cy="10" r="6"></circle>
+          <path d="m15 15 5 5"></path>
+        </svg>
+        <input
+          id="app-search"
+          type="search"
+          placeholder="Tìm theo tên hoặc nội dung…"
+          autocomplete="off"
+        />
+      </div>
+      <p id="catalog-status" class="status" role="status">Đang tải danh mục…</p>
+      <div id="app-grid" class="app-grid"></div>
+      <p id="preview-note" class="preview-note" hidden>
+        Danh mục mẫu của bản xem trước.
+      </p>
+      <noscript>Vui lòng bật JavaScript để tìm kiếm ứng dụng.</noscript>
+    </main>
+    <footer class="site-footer"></footer>
+  </body>
+</html>
