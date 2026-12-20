@@ -1,0 +1,30 @@
+// PHẦN BỔ SUNG, KHÔNG PHẢI TOÀN BỘ FIRESTORE RULES.
+// Chèn các function/match bên dưới VÀO BÊN TRONG match /databases/{database}/documents của rules hiện hành.
+// Giữ nguyên rules applications, admins và các phần khác; kiểm tra không có match rộng cho phép ghi tùy ý.
+function canManageIvhxhCms() {
+  return request.auth != null
+    && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+    && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.siteAdmin == true;
+}
+function cmsConfigValid() {
+  return request.resource.data.config is map
+    && request.resource.data.config.schemaVersion == 2
+    && request.resource.data.revision is int
+    && request.resource.data.revision > 0
+    && request.resource.data.updatedAt == request.time;
+}
+match /siteCms/{record} {
+  allow get: if record == 'published' || (record == 'draft' && canManageIvhxhCms());
+  allow list: if false;
+  allow create, update: if canManageIvhxhCms() && cmsConfigValid() &&
+    ((record == 'draft' && request.resource.data.keys().hasOnly(['config','revision','updatedAt','updatedBy']) && request.resource.data.updatedBy == request.auth.uid) ||
+    (record == 'published' && request.resource.data.keys().hasOnly(['config','revision','updatedAt'])));
+  allow delete: if false;
+}
+match /siteCmsHistory/{version} {
+  allow get, list: if canManageIvhxhCms();
+  allow create: if canManageIvhxhCms() && cmsConfigValid()
+    && request.resource.data.keys().hasOnly(['config','revision','updatedAt','updatedBy'])
+    && request.resource.data.updatedBy == request.auth.uid;
+  allow update, delete: if false;
+}
