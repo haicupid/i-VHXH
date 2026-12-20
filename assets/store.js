@@ -1,5 +1,6 @@
 import { firebaseConfig } from '../config.js';
 import { sorted, sameApp } from './model.js';
+import { validateSite, publicSite } from './cms-model.js';
 
 const localhost = ['localhost', '127.0.0.1', '[::1]'].includes(
   location.hostname,
@@ -24,6 +25,14 @@ async function demoStore() {
     }
   }
   let apps = readCatalog();
+  const cmsKey='ivhxh.preview.cms.v2';
+  function readCms(){try{return JSON.parse(localStorage.getItem(cmsKey))||{draft:null,published:null,history:[]}}catch{return {draft:null,published:null,history:[]}}}
+  const cmsSubscriptions = new Set();
+  const notifyCms = () => {const state=readCms(); for(const [key,cb] of cmsSubscriptions)cb(state[key]);};
+  const writeCms = state => {localStorage.setItem(cmsKey,JSON.stringify(state));notifyCms()};
+  const watchCms = (key,cb) => {const entry=[key,cb];cmsSubscriptions.add(entry);cb(readCms()[key]);return ()=>cmsSubscriptions.delete(entry)};
+  window.addEventListener('storage',e=>{if(e.key===cmsKey||e.key===null)notifyCms()});
+
   const subscriptions = new Set();
   function notify() {
     for (const callback of subscriptions) callback(sorted(apps));
@@ -47,6 +56,12 @@ async function demoStore() {
     watchPublic: (callback) =>
       watch((list) => callback(list.filter((app) => app.published))),
     watchAll: watch,
+    watchSitePublished: cb => watchCms('published',cb),
+    watchSiteDraft: cb => watchCms('draft',cb),
+    saveSiteDraft: async (config,expected) => {const state=readCms(); if((state.draft?.revision||0)!==expected)throw Error('Bản nháp đã thay đổi. Tải lại.');state.draft={revision:expected+1,config:validateSite(config)};writeCms(state)},
+    publishSite: async (config,expectedDraft,expectedPublic)=>{const state=readCms();if((state.draft?.revision||0)!==expectedDraft||(state.published?.revision||0)!==expectedPublic)throw Error('Cấu hình đã thay đổi. Tải lại.');const validated=validateSite(config),revision=expectedPublic+1;state.draft={revision:expectedDraft+1,config:validated};state.published={revision,config:publicSite(validated)};state.history=[{revision,config:validated},...state.history].slice(0,30);writeCms(state)},
+    listSiteHistory: async ()=>readCms().history,
+
     save: async (app, create, expected) => {
       apps = readCatalog();
       const previous = apps.find((item) => item.id === app.id);

@@ -16,13 +16,14 @@
     <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
     <script src="../assets/theme.js"></script>
     <link rel="stylesheet" href="../assets/style.css" />
+    <link rel="stylesheet" href="../assets/cms.css" />
     <script type="module" src="../assets/main.js"></script>
   </head>
   <body data-page="admin">
     <a class="skip-link" href="#main">Chuyển tới nội dung</a>
     <header class="site-header"></header>
     <main id="main" class="wrap page-content">
-      <h1>Quản trị danh mục</h1>
+      <h1>Quản trị i-VHXH</h1>
       <p id="admin-status" class="status" role="status">
         Đang kiểm tra cấu hình…
       </p>
@@ -35,6 +36,15 @@
         </button>
       </div>
       <section id="dashboard" hidden>
+        <div class="cms-admin-layout">
+          <nav class="cms-admin-nav" id="cms-nav" aria-label="Quản trị website" hidden></nav>
+          <div class="cms-admin-content">
+            <section id="cms-panel" hidden>
+              <p id="cms-status" class="status" role="status"></p>
+              <div id="cms-save"></div>
+              <div id="cms-content"></div>
+            </section>
+            <section id="app-panel">
         <div class="panel">
           <h2>Danh sách ứng dụng</h2>
           <div class="admin-toolbar">
@@ -168,6 +178,9 @@
             <h2 id="preview-title">Xem trước thẻ</h2>
             <div id="card-preview"></div>
           </aside>
+        </div>
+            </section>
+          </div>
         </div>
       </section>
       <dialog id="confirm-dialog" aria-labelledby="confirm-title">

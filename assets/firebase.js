@@ -14,8 +14,13 @@ import {
   where,
   doc,
   runTransaction,
+  serverTimestamp,
+  getDocs,
+  orderBy,
+  limit,
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import { sorted, sameApp } from './model.js';
+import { validateSite, publicSite } from './cms-model.js';
 
 export function connect(config) {
   const firebase = initializeApp(config);
@@ -42,6 +47,14 @@ export function connect(config) {
   }
   const ref = (id) => doc(apps, id);
   const payload = ({ id, ...fields }) => fields;
+  const cms = collection(db, 'siteCms');
+  const draftRef = doc(cms, 'draft');
+  const publicRef = doc(cms, 'published');
+  const history = collection(db, 'siteCmsHistory');
+  const watchRecord = (ref, update, error) => onSnapshot(ref, snapshot => update(snapshot.exists() ? snapshot.data() : null), error);
+  const versionOf = snapshot => snapshot.exists() ? snapshot.data().revision : 0;
+  const checkRevision = (snapshot, expected) => {if(versionOf(snapshot) !== expected) throw Error('Có thay đổi từ một phiên khác. Hãy tải lại bản nháp trước khi lưu.');};
+
   return {
     watchPublic: (update, error) =>
       watch(query(apps, where('published', '==', true)), update, error),
@@ -50,9 +63,25 @@ export function connect(config) {
     watchAdmin: (uid, update, error) =>
       onSnapshot(
         doc(db, 'admins', uid),
-        (snapshot) => update(snapshot.data()?.active === true),
+        (snapshot) => update(snapshot.data()?.active === true, snapshot.data() || {}),
         error,
       ),
+    watchSitePublished: (update, error) => watchRecord(publicRef, update, error),
+    watchSiteDraft: (update, error) => watchRecord(draftRef, update, error),
+    saveSiteDraft: (config, expected) => runTransaction(db, async tx => {
+      const draft = await tx.get(draftRef); checkRevision(draft, expected);
+      tx.set(draftRef, {revision: expected+1, config: validateSite(config), updatedAt: serverTimestamp(), updatedBy: auth.currentUser.uid});
+    }),
+    publishSite: (config, expectedDraft, expectedPublic) => runTransaction(db, async tx => {
+      const draft = await tx.get(draftRef), pub = await tx.get(publicRef);
+      checkRevision(draft, expectedDraft); checkRevision(pub, expectedPublic);
+      const checked = validateSite(config), visible = publicSite(checked), revision=expectedPublic+1;
+      // The published document contains ONLY visible content. Full snapshots are private.
+      tx.set(draftRef,{revision:expectedDraft+1,config:checked,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+      tx.set(publicRef,{revision,config:visible,updatedAt:serverTimestamp()});
+      tx.set(doc(history, String(revision).padStart(10,'0')), {revision,config:checked,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+    }),
+    listSiteHistory: async () => (await getDocs(query(history,orderBy('revision','desc'),limit(30)))).docs.map(s=>s.data()),
     login: () => signInWithPopup(auth, new GoogleAuthProvider()),
     logout: () => signOut(auth),
     save: (app, create, expected) =>
