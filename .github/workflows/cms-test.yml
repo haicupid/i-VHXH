@@ -37,3 +37,23 @@ jobs:
           path: cms-*-test.png
           if-no-files-found: ignore
           retention-days: 7
+  rules:
+    if: github.ref == 'refs/heads/cms-2.0-test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test security rules on local emulator only
+        run: |
+          npm install --no-save --ignore-scripts firebase-tools@13.35.1 firebase@11.10.0 @firebase/rules-unit-testing@4.0.1
+          printf '%s\n' '{"firestore":{"rules":"deployment/firestore-candidate.rules"},"emulators":{"firestore":{"port":8080,"host":"127.0.0.1"},"ui":{"enabled":false}}}' > firebase.test.json
+          npx firebase emulators:exec --config firebase.test.json --only firestore --project demo-ivhxh-cms 'node tests/firestore.rules.cjs'
