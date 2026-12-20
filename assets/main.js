@@ -3,6 +3,7 @@ import { searchApps, safeUrl } from './model.js';
 import { getStore, mode } from './store.js';
 
 setupShell();
+if(document.body.dataset.page !== 'admin') getStore().then(store=>import('./cms-render.js').then(m=>m.setupPublicCMS(store))).catch(()=>{});
 const catalog = document.querySelector('#app-grid');
 const details = document.querySelector('#app-links');
 const guides = document.querySelector('#guide-links');
@@ -25,6 +26,7 @@ async function initializeCatalog() {
   let failed = false;
   if (demoNotice) demoNotice.hidden = mode !== 'demo';
   function render() {
+    if (document.documentElement.dataset.cmsActive === "true") return;
     if (guides) {
       const entries = apps.flatMap((app) => {
         const url = safeUrl(app.guideUrl);
@@ -91,12 +93,14 @@ async function initializeCatalog() {
   try {
     const store = await getStore();
     if (!store) return render();
+    if (document.documentElement.dataset.cmsActive === "true") return;
     const unsubscribe = store.watchPublic((next, fromCache) => {
       apps = next;
       cached = fromCache;
       failed = false;
       render();
     }, onError);
+    document.addEventListener('ivhxh-cms-active', unsubscribe, {once:true});
     window.addEventListener(
       'pagehide',
       (event) => {

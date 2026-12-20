@@ -8,6 +8,7 @@ import {
 } from './model.js';
 import { getStore, mode } from './store.js';
 import { appCard, node } from './ui.js';
+import { setupCmsAdmin } from './cms-admin.js';
 
 const byId = (id) => document.getElementById(id);
 const iconLabels = [
@@ -244,7 +245,9 @@ export async function setupAdmin() {
       list.append(node('li', 'status', 'Danh mục chưa có ứng dụng.'));
   }
 
-  function setAccess(allowed) {
+  const cms = setupCmsAdmin(store, () => current);
+  function setAccess(allowed, cmsAllowed = false) {
+    cms.setAuthorized(allowed && cmsAllowed);
     canWrite = allowed;
     dashboard.hidden = !allowed;
     stopCatalog?.();
@@ -261,7 +264,7 @@ export async function setupAdmin() {
 
   if (mode === 'demo') {
     notify(status, 'Bản xem trước. Thay đổi được lưu trong trình duyệt này.');
-    setAccess(true);
+    setAccess(true, true);
   } else {
     store.watchAuth((user) => {
       stopAdmin?.();
@@ -276,12 +279,12 @@ export async function setupAdmin() {
       notify(status, 'Đang kiểm tra quyền quản trị…');
       stopAdmin = store.watchAdmin(
         user.uid,
-        (allowed) => {
-          setAccess(allowed);
+        (allowed, profile) => {
+          setAccess(allowed, allowed && profile?.siteAdmin === true);
           notify(
             status,
             allowed
-              ? `Đã đăng nhập: ${user.email ?? 'Quản trị viên'}`
+              ? `Đã đăng nhập: ${user.email ?? 'Quản trị viên'}${profile?.siteAdmin===true?' · Quản trị website':' · Quản trị danh mục'}`
               : 'Tài khoản này chưa được cấp quyền quản trị.',
             !allowed,
           );
