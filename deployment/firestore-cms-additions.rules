@@ -1,30 +1,43 @@
 // PHẦN BỔ SUNG, KHÔNG PHẢI TOÀN BỘ FIRESTORE RULES.
-// Chèn các function/match bên dưới VÀO BÊN TRONG match /databases/{database}/documents của rules hiện hành.
-// Giữ nguyên rules applications, admins và các phần khác; kiểm tra không có match rộng cho phép ghi tùy ý.
+// Chèn vào BÊN TRONG match /databases/{database}/documents hiện hành.
+// Giữ nguyên isAdmin() (Google đã xác minh email), admins và applications.
 function canManageIvhxhCms() {
-  return request.auth != null
-    && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+  return isAdmin()
     && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.siteAdmin == true;
 }
 function cmsConfigValid() {
-  return request.resource.data.config is map
-    && request.resource.data.config.schemaVersion == 2
+  let c = request.resource.data.config;
+  let keys = ['schemaVersion','brand','design','footer','pages','menus','media'];
+  return c is map && c.keys().hasAll(keys) && c.keys().hasOnly(keys)
+    && c.schemaVersion == 2
+    && c.brand is map && c.design is map && c.footer is map
+    && c.pages is list && c.pages.size() <= 40
+    && c.menus is list && c.menus.size() <= 36
+    && c.media is list && c.media.size() <= 100
     && request.resource.data.revision is int
     && request.resource.data.revision > 0
     && request.resource.data.updatedAt == request.time;
 }
+function cmsFields(author) {
+  let fields = author ? ['config','revision','updatedAt','updatedBy'] : ['config','revision','updatedAt'];
+  return request.resource.data.keys().hasAll(fields)
+    && request.resource.data.keys().hasOnly(fields)
+    && (!author || request.resource.data.updatedBy == request.auth.uid);
+}
+function cmsRevision() {
+  return request.resource.data.revision == (resource == null ? 1 : resource.data.revision + 1);
+}
 match /siteCms/{record} {
   allow get: if record == 'published' || (record == 'draft' && canManageIvhxhCms());
   allow list: if false;
-  allow create, update: if canManageIvhxhCms() && cmsConfigValid() &&
-    ((record == 'draft' && request.resource.data.keys().hasOnly(['config','revision','updatedAt','updatedBy']) && request.resource.data.updatedBy == request.auth.uid) ||
-    (record == 'published' && request.resource.data.keys().hasOnly(['config','revision','updatedAt'])));
+  allow create, update: if canManageIvhxhCms() && cmsConfigValid() && cmsRevision()
+    && ((record == 'draft' && cmsFields(true)) ||
+        (record == 'published' && cmsFields(false) && request.resource.data.config.media.size() == 0));
   allow delete: if false;
 }
 match /siteCmsHistory/{version} {
   allow get, list: if canManageIvhxhCms();
-  allow create: if canManageIvhxhCms() && cmsConfigValid()
-    && request.resource.data.keys().hasOnly(['config','revision','updatedAt','updatedBy'])
-    && request.resource.data.updatedBy == request.auth.uid;
+  allow create: if canManageIvhxhCms() && cmsConfigValid() && cmsFields(true)
+    && version.matches('[0-9]{10}');
   allow update, delete: if false;
 }

@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function googleAccount() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return googleAccount()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function nonEmptyText(value, limit) {
+      return value is string && value.size() > 0 && value.size() <= limit && value.matches('(?s).*[^\\s].*');
+    }
+
+    function optionalText(value, limit) {
+      return value is string && value.size() <= limit;
+    }
+
+    function safeLink(value) {
+      return value is string && value.size() <= 1024
+        && (value == '' || value.matches('https://([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}(:[0-9]{1,5})?([/?#][^\\s\\\\<>"`[:cntrl:]]*)?'));
+    }
+
+    function validApplication(id, d) {
+      let fields = ['short', 'name', 'description', 'icon', 'color', 'banner', 'version', 'accessUrl',
+                    'downloadUrl', 'guideUrl', 'showAccess', 'showDownload', 'published', 'order'];
+      return id.matches('[a-z0-9][a-z0-9-]{0,63}')
+        && d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && nonEmptyText(d.short, 24) && nonEmptyText(d.name, 100) && nonEmptyText(d.description, 480)
+        && optionalText(d.version, 40)
+        && d.icon in ['document', 'mail', 'building', 'heritage', 'grid']
+        && d.color in ['cyan', 'red', 'gold', 'green', 'blue', 'violet']
+        && (d.banner in ['tdhvb', 'pagd', 'tcvh', 'dsvh'] || safeLink(d.banner))
+        && safeLink(d.accessUrl) && safeLink(d.downloadUrl) && safeLink(d.guideUrl)
+        && d.order is int && d.order >= 0 && d.order <= 999999
+        && d.showAccess is bool && d.showDownload is bool && d.published is bool
+        && (!d.published || ((!d.showAccess || d.accessUrl != '') && (!d.showDownload || d.downloadUrl != '')));
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid && googleAccount();
+      allow list, write: if false;
+    }
+
+    match /applications/{id} {
+      allow get, list: if resource.data.published == true || isAdmin();
+      allow create, update: if isAdmin() && validApplication(id, request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // PHẦN BỔ SUNG, KHÔNG PHẢI TOÀN BỘ FIRESTORE RULES.
+    // Chèn vào BÊN TRONG match /databases/{database}/documents hiện hành.
+    // Giữ nguyên isAdmin() (Google đã xác minh email), admins và applications.
+    function canManageIvhxhCms() {
+      return isAdmin()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.siteAdmin == true;
+    }
+    function cmsConfigValid() {
+      let c = request.resource.data.config;
+      let keys = ['schemaVersion','brand','design','footer','pages','menus','media'];
+      return c is map && c.keys().hasAll(keys) && c.keys().hasOnly(keys)
+        && c.schemaVersion == 2
+        && c.brand is map && c.design is map && c.footer is map
+        && c.pages is list && c.pages.size() <= 40
+        && c.menus is list && c.menus.size() <= 36
+        && c.media is list && c.media.size() <= 100
+        && request.resource.data.revision is int
+        && request.resource.data.revision > 0
+        && request.resource.data.updatedAt == request.time;
+    }
+    function cmsFields(author) {
+      let fields = author ? ['config','revision','updatedAt','updatedBy'] : ['config','revision','updatedAt'];
+      return request.resource.data.keys().hasAll(fields)
+        && request.resource.data.keys().hasOnly(fields)
+        && (!author || request.resource.data.updatedBy == request.auth.uid);
+    }
+    function cmsRevision() {
+      return request.resource.data.revision == (resource == null ? 1 : resource.data.revision + 1);
+    }
+    match /siteCms/{record} {
+      allow get: if record == 'published' || (record == 'draft' && canManageIvhxhCms());
+      allow list: if false;
+      allow create, update: if canManageIvhxhCms() && cmsConfigValid() && cmsRevision()
+        && ((record == 'draft' && cmsFields(true)) ||
+            (record == 'published' && cmsFields(false) && request.resource.data.config.media.size() == 0));
+      allow delete: if false;
+    }
+    match /siteCmsHistory/{version} {
+      allow get, list: if canManageIvhxhCms();
+      allow create: if canManageIvhxhCms() && cmsConfigValid() && cmsFields(true)
+        && version.matches('[0-9]{10}');
+      allow update, delete: if false;
+    }
+  }
+}
