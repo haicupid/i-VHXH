@@ -6,9 +6,9 @@ export const LOOKS=Object.freeze([
  ['dark-solid','Xanh đen'],['dark-glass','Dark Glass'],['dark-mirror','Gương tối'],['light-solid','Sáng truyền thống'],['light-glass','Light Glass'],['light-mirror','Gương sáng']
 ]);
 export const CULTURE_SECTIONS=Object.freeze([['hero','Banner'],['events','Sự kiện nổi bật'],['villages','11 thôn'],['stories','Câu chuyện văn hóa']]);
-export const darkColors={bg:'#081b2d',card1:'#1d3d50',card2:'#10263a',title:'#f4f8fc',subtitle:'#b4eaff',village:'#f4f8fc',gold:'#f4c675',button:'#d2eaf1',buttonText:'#0a2638',event:'#b64246'};
-export const lightColors={bg:'#eaf2f8',card1:'#ffffff',card2:'#e1edf5',title:'#f8fbff',subtitle:'#d0f3ff',village:'#18384b',gold:'#91601e',button:'#174d69',buttonText:'#ffffff',event:'#ba494a'};
-export const COLOR_LABELS={bg:'Nền trang',card1:'Màu khối 1',card2:'Màu khối 2',title:'Chữ tiêu đề banner',subtitle:'Chữ nhấn banner',village:'Màu tên thôn',gold:'Màu nhấn',button:'Nền nút chính',buttonText:'Chữ nút',event:'Khối 24/11'};
+export const darkColors={bg:'#081b2d',card1:'#1d3d50',card2:'#10263a',title:'#f4f8fc',subtitle:'#b4eaff',village:'#f4f8fc',gold:'#f4c675',button:'#d2eaf1',buttonText:'#0a2638',event:'#b64246',heroBg:'#081a2e',heroText:'#dceaf1',heroAccent:'#ffe2a2',photoTint:'#081926',photoText:'#ffffff'};
+export const lightColors={bg:'#eaf2f8',card1:'#ffffff',card2:'#e1edf5',title:'#f8fbff',subtitle:'#d0f3ff',village:'#18384b',gold:'#91601e',button:'#174d69',buttonText:'#ffffff',event:'#ba494a',heroBg:'#081a2e',heroText:'#dceaf1',heroAccent:'#ffe2a2',photoTint:'#081926',photoText:'#ffffff'};
+export const COLOR_LABELS={bg:'Nền trang',card1:'Màu khối 1',card2:'Màu khối 2',title:'Chữ tiêu đề banner',subtitle:'Chữ nhấn banner',village:'Màu tên thôn không có ảnh',gold:'Màu nhấn',button:'Nền nút chính',buttonText:'Chữ nút',event:'Khối 24/11',heroBg:'Màu nền / lớp phủ banner',heroText:'Chữ mô tả banner',heroAccent:'Chữ nhãn trên banner',photoTint:'Màu phủ ảnh ô thôn',photoText:'Tên thôn có ảnh nền'};
 const LIMITS={banner:76000,village:28000}; // data URL chars, not decoded bytes. Entire CMS capped at 450 KB.
 const IMAGE_PRESETS=['assets/img/hero.webp','assets/img/hero-small.webp','assets/img/pagd.webp','assets/img/tcvh.webp','assets/img/tdhvb.webp','assets/img/dsvh.webp'];
 export function cultureImage(value,kind='village'){
@@ -23,12 +23,18 @@ const image=(x,kind)=>x===''?'':cultureImage(x,kind)||fail('Ảnh không hợp l
 export function validateCulture(raw){
  const d=defaultCulture(); if(raw===undefined)return d;if(!raw||typeof raw!=='object'||typeof raw.enabled!=='boolean')fail('Cấu hình không gian văn hóa không hợp lệ.');
  const scheme=choice(raw.scheme,['dark','light'],'Tông nền'),surface=choice(raw.surface,['solid','glass','mirror'],'Bề mặt');
- const colors={};for(const key of Object.keys(d.colors)){const c=raw.colors?.[key];if(typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))fail('Màu giao diện không hợp lệ.');colors[key]=c}
+ const colors={};for(const key of Object.keys(d.colors)){const c=raw.colors?.[key]===undefined&&['heroBg','heroText','heroAccent','photoTint','photoText'].includes(key)?(scheme==='light'?lightColors:darkColors)[key]:raw.colors?.[key];if(typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))fail('Màu giao diện không hợp lệ.');colors[key]=c}
  const h=raw.hero;if(!h||typeof h!=='object')fail('Banner không hợp lệ.');
  const sections=raw.sections;if(!Array.isArray(sections)||sections.length!==4||new Set(sections.map(x=>x?.id)).size!==4||sections.some(x=>!CULTURE_SECTIONS.some(([id])=>id===x?.id)||typeof x.visible!=='boolean'))fail('Bố cục khối không hợp lệ.');
  if(!sections.find(x=>x.id==='hero').visible)fail('Banner phải hiển thị.');
  const villages={};for(const [id] of VILLAGES){const v=raw.villages?.[id];if(!v)fail('Thiếu cấu hình thôn.');villages[id]={image:image(v.image,'village'),caption:text(v.caption,60,'Dòng mô tả thôn')}}
  return {enabled:raw.enabled,scheme,surface,opacity:num(raw.opacity,35,95,'Độ đục'),blur:num(raw.blur,0,36,'Độ mờ'),shine:num(raw.shine,0,100,'Ánh phản chiếu'),radius:num(raw.radius,8,32,'Bo góc'),columns:num(raw.columns,2,5,'Số cột'),font:choice(raw.font,['inter','system','serif'],'Phông chữ'),colors,hero:{title:text(h.title,90,'Tiêu đề'),subtitle:text(h.subtitle,90,'Dòng nhấn'),description:text(h.description,280,'Mô tả'),image:image(h.image,'banner'),position:choice(h.position,['center','top','bottom','left','right'],'Vị trí ảnh'),shade:num(h.shade,50,100,'Độ tối')},sections:sections.map(x=>({id:x.id,visible:x.visible})),villages}
+}
+// Visitor light/dark choice changes default palette values only, never custom colors.
+export function cultureForScheme(c,scheme){
+ if(scheme===c.scheme)return c;
+ const from=c.scheme==='light'?lightColors:darkColors,to=scheme==='light'?lightColors:darkColors;
+ return {...c,scheme,colors:Object.fromEntries(Object.entries(c.colors).map(([k,v])=>[k,v.toLowerCase()===from[k]?.toLowerCase()?to[k]:v]))};
 }
 export function publicCulture(raw){const c=validateCulture(raw);if(!c.enabled)return undefined;if(!c.sections.find(s=>s.id==='villages').visible)c.villages=defaultCulture().villages;return c}
 export async function compressCultureImage(file,kind){

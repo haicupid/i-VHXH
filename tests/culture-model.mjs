@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {defaultSite,validateSite,publicSite} from '../assets/cms-model.js';
-import {defaultCulture,validateCulture,publicCulture,cultureImage,VILLAGES} from '../assets/culture-model.js';
+import {defaultCulture,validateCulture,publicCulture,cultureImage,VILLAGES,cultureForScheme} from '../assets/culture-model.js';
 const initial=defaultSite();
 assert.deepEqual(validateSite(initial),initial);
 assert.equal(validateSite(initial).design.culture3,undefined);
@@ -22,3 +22,10 @@ const hidden=structuredClone(c);hidden.sections.find(v=>v.id==='villages').visib
 const disabled=structuredClone(next);disabled.design.culture3.enabled=false;assert.equal(publicSite(disabled).design.culture3,undefined);assert.equal(validateSite(disabled).design.culture3.hero.title,c.hero.title);
 assert.deepEqual(validateSite(next).brand,initial.brand);assert.equal(validateSite(next).schemaVersion,2);
 console.log('PASS culture CMS schema: backward compatibility, fixed village IDs, publish redaction, valid photos, unsafe URL / SVG / oversized image rejection, rollback, legacy content preserved');
+
+const old=structuredClone(c);for(const k of ['heroBg','heroText','heroAccent','photoTint','photoText'])delete old.colors[k];
+assert.equal(validateCulture(old).colors.heroBg,'#081a2e');
+const custom=validateCulture(c);custom.colors.heroBg='#800020';custom.colors.title='#ffaabb';
+const alternate=cultureForScheme(custom,'dark');assert.equal(alternate.colors.heroBg,'#800020');assert.equal(alternate.colors.title,'#ffaabb');assert.equal(alternate.scheme,'dark');
+assert.throws(()=>validateCulture({...custom,colors:{...custom.colors,heroBg:'red;'}}));
+console.log('PASS old color config migration and custom palette priority');

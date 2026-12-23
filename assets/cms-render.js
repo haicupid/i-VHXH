@@ -1,6 +1,6 @@
 import { appCard, icon, link, node, route } from './ui.js';
 import { cultureHome, applyCultureStyle } from './culture-render.js';
-import {darkColors,lightColors} from './culture-model.js';
+import {cultureForScheme} from './culture-model.js';
 import { safeUrl, searchApps } from './model.js';
 import { BUILTINS, contentUrl, imageUrl, isBuiltin, validateSite } from './cms-model.js';
 export const currentPageId = () => document.body.dataset.page==='custom'?new URLSearchParams(location.search).get('id')||'':document.body.dataset.page;
@@ -35,10 +35,15 @@ export function renderPage(site,id,target,apps=[],{preview=false}={}){
   const hub=cultureHome(culture,renderTarget,{preview});target.append(hub);
   if(!preview){
    const selector=document.querySelector('#theme'),system=window.matchMedia('(prefers-color-scheme: light)');
-   let preference='';try{preference=localStorage.getItem('ivhxh.theme')||''}catch{}
-   if(!['dark','light','system'].includes(preference)){document.documentElement.dataset.theme=culture.scheme;if(selector)selector.value=culture.scheme}
-   const sync=()=>{const raw=document.documentElement.dataset.theme;const scheme=raw==='system'?(system.matches?'light':'dark'):raw==='light'?'light':'dark';applyCultureStyle(hub,scheme===culture.scheme?culture:{...culture,scheme,colors:scheme==='light'?lightColors:darkColors})};
-   selector?.addEventListener('change',sync);system.addEventListener('change',sync);target._cultureThemeCleanup=()=>{selector?.removeEventListener('change',sync);system.removeEventListener('change',sync)};sync();
+   // A new published appearance takes priority over a stale v2/local theme.
+   // Keep a visitor's deliberate choice for the current published palette only.
+   const fingerprint=JSON.stringify([culture.scheme,culture.surface,culture.colors]);
+   const key='ivhxh.culture3.theme';let preference=culture.scheme;
+   try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved?.fingerprint===fingerprint&&['dark','light','system'].includes(saved.scheme))preference=saved.scheme}catch{}
+   document.documentElement.dataset.theme=preference;if(selector)selector.value=preference;
+   const sync=()=>{const raw=document.documentElement.dataset.theme;const scheme=raw==='system'?(system.matches?'light':'dark'):raw==='light'?'light':'dark';applyCultureStyle(hub,cultureForScheme(culture,scheme))};
+   const choose=()=>{try{localStorage.setItem(key,JSON.stringify({fingerprint,scheme:selector.value}))}catch{}sync()};
+   selector?.addEventListener('change',choose);system.addEventListener('change',sync);target._cultureThemeCleanup=()=>{selector?.removeEventListener('change',choose);system.removeEventListener('change',sync)};sync();
   }
  }else if(id==='home'){const waves=node('div','light-waves');waves.setAttribute('aria-hidden','true');const pic=node('img');pic.src=route('assets/img/waves.svg');pic.alt='';waves.append(pic);target.append(waves)}
  if(!preview)document.title=`${page.title} | ${site.brand.name}`;
