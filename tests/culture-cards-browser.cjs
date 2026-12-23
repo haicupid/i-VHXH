@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const assert=require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const ctx=await browser.newContext({viewport:{width:1440,height:1000}});const admin=await ctx.newPage();const errors=[];admin.on('pageerror',e=>errors.push(e.message));admin.on('dialog',d=>d.accept());
- const base='http://127.0.0.1:8765/';await admin.goto(base+'quan-tri/');await admin.getByRole('button',{name:'Văn hóa số 3.0',exact:true}).click();await admin.getByLabel('Bật trang chủ văn hóa 3.0').check();await admin.getByRole('button',{name:'Gương sáng',exact:true}).click();
+ const base='http://127.0.0.1:8765/';await admin.goto(base+'quan-tri/');await admin.getByRole('button',{name:'Văn hóa số 3.0',exact:true}).click();await admin.getByLabel('Bật trang chủ văn hóa 3.0').check();await admin.getByRole('combobox',{name:'Bố cục khám phá thôn'}).selectOption('classic');await admin.getByRole('button',{name:'Gương sáng',exact:true}).click();
  await admin.getByText('Giao diện từng thôn',{exact:true}).click();
  const villageEditor=admin.locator('details').filter({has:admin.getByText('Giao diện từng thôn',{exact:true})});
  await villageEditor.getByLabel('Tiêu đề hiển thị ô thôn').fill('Đèo Giàng · thử');

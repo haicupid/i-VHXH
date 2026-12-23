@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  const base='http://127.0.0.1:8765/';
  await page.goto(base+'quan-tri/');
  await page.getByRole('button',{name:'Văn hóa số 3.0',exact:true}).click();
- await page.getByLabel('Bật trang chủ văn hóa 3.0').check();
+ await page.getByLabel('Bật trang chủ văn hóa 3.0').check();await page.getByRole('combobox',{name:'Bố cục khám phá thôn'}).selectOption('classic');
  for(const [name,scheme,surface] of [['Dark Glass','dark','glass'],['Gương tối','dark','mirror'],['Sáng truyền thống','light','solid'],['Light Glass','light','glass'],['Xanh đen','dark','solid'],['Gương sáng','light','mirror']]){
   await page.getByRole('button',{name,exact:true}).click();
   assert.equal(await page.locator('.culture3').getAttribute('data-scheme'),scheme);

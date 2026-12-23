@@ -37,13 +37,13 @@ export function renderPage(site,id,target,apps=[],{preview=false}={}){
    const selector=document.querySelector('#theme'),system=window.matchMedia('(prefers-color-scheme: light)');
    // A new published appearance takes priority over a stale v2/local theme.
    // Keep a visitor's deliberate choice for the current published palette only.
-   const fingerprint=JSON.stringify([culture.scheme,culture.surface,culture.colors]);
+   const fingerprint=JSON.stringify([culture.layout,culture.scheme,culture.surface,culture.colors]);
    const key='ivhxh.culture3.theme';let preference=culture.scheme;
    try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved?.fingerprint===fingerprint&&['dark','light','system'].includes(saved.scheme))preference=saved.scheme}catch{}
    document.documentElement.dataset.theme=preference;if(selector)selector.value=preference;
-   const sync=()=>{const raw=document.documentElement.dataset.theme;const scheme=raw==='system'?(system.matches?'light':'dark'):raw==='light'?'light':'dark';applyCultureStyle(hub,cultureForScheme(culture,scheme))};
+   const shell=document.documentElement;const sync=()=>{const raw=shell.dataset.theme;const scheme=raw==='system'?(system.matches?'light':'dark'):raw==='light'?'light':'dark',skin=cultureForScheme(culture,scheme);applyCultureStyle(hub,skin);if(culture.layout==='noir'){shell.dataset.cultureShell='noir';shell.style.setProperty('--c3-shell-bg',skin.colors.bg);shell.style.setProperty('--c3-shell-surface',skin.colors.card2);shell.style.setProperty('--c3-shell-ink',scheme==='light'?'#19364a':'#eff4f7');shell.style.setProperty('--c3-shell-button',skin.colors.button);shell.style.setProperty('--c3-shell-button-text',skin.colors.buttonText)}};
    const choose=()=>{try{localStorage.setItem(key,JSON.stringify({fingerprint,scheme:selector.value}))}catch{}sync()};
-   selector?.addEventListener('change',choose);system.addEventListener('change',sync);target._cultureThemeCleanup=()=>{selector?.removeEventListener('change',choose);system.removeEventListener('change',sync)};sync();
+   selector?.addEventListener('change',choose);system.addEventListener('change',sync);target._cultureThemeCleanup=()=>{selector?.removeEventListener('change',choose);system.removeEventListener('change',sync);delete shell.dataset.cultureShell;for(const property of ['bg','surface','ink','button','button-text'])shell.style.removeProperty('--c3-shell-'+property)};sync();
   }
  }else if(id==='home'){const waves=node('div','light-waves');waves.setAttribute('aria-hidden','true');const pic=node('img');pic.src=route('assets/img/waves.svg');pic.alt='';waves.append(pic);target.append(waves)}
  if(!preview)document.title=`${page.title} | ${site.brand.name}`;

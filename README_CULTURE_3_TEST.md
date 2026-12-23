@@ -24,3 +24,9 @@ Mở rộng tùy chọn design.culture3 trong schemaVersion 2, không thêm coll
 - Ô không có tùy chọn riêng dùng thiết kế chung. Áp dụng kiểu cho cả nhóm chỉ sao chép kiểu chữ, màu và hiệu ứng, không sao chép nội dung hoặc ảnh. Đặt lại kiểu không xóa nội dung.
 - cardOverrides là phần tùy chọn trong cấu hình CMS v2; cấu hình cũ vẫn hợp lệ, khối ẩn không xuất bản override. Không thay đổi quyền hoặc Rules. Giữ giới hạn 450 KB toàn tài liệu; ưu tiên URL HTTPS cho số lượng ảnh lớn.
 - Kiểm thử thêm: node tests/culture-cards-browser.cjs trên bản cô lập có config.js null và tests/demo-apps.js làm assets/demo.js.
+
+## Heritage Noir (24/12/2026)
+- Thêm layout `noir` (mặc định đã được duyệt) và `classic` (lưới cũ). Cấu hình 3.0 có trước trường layout sẽ được hiển thị bằng bộ màu Noir mà không ghi Firebase. Khi lưu nháp, cấu hình kiểu trước được giữ trong `previousAppearance`; có nút khôi phục. Nội dung banner, ảnh, từng ô, tên/mã thôn, khối hiện/ẩn và các trang/ứng dụng giữ nguyên. Các bản nháp không công bố vẫn riêng tư; bản công bố không chứa previousAppearance.
+- 11 thôn: danh mục tìm kiếm không dấu, trạng thái đang chọn, hồ sơ bên cạnh với danh mục và liên kết i-TCVH; trên điện thoại xếp theo chiều dọc. Khi bấm ô trong xem trước CMS sẽ mở công cụ chỉnh trực tiếp. 
+- Không thay đổi Firebase Auth, phân quyền, Rules, URL hoặc cấu trúc lưu trữ; chỉ mở rộng map design.culture3. Rollback cấu hình: chọn lưới cũ hoặc khôi phục kiểu trước; rollback mã: revert commit trên main.
+- Kiểm thử: node tests/culture-model.mjs, tests/culture-browser.cjs, tests/culture-cards-browser.cjs, tests/culture-noir-browser.cjs trên bản cô lập (config.js null, fixture demoApps). 

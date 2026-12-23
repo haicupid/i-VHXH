@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {defaultSite,validateSite,publicSite} from '../assets/cms-model.js';
-import {defaultCulture,validateCulture,publicCulture,cultureImage,VILLAGES,cultureForScheme} from '../assets/culture-model.js';
+import {defaultCulture,validateCulture,publicCulture,cultureImage,VILLAGES,cultureForScheme,restorePreviousAppearance} from '../assets/culture-model.js';
 const initial=defaultSite();
 assert.deepEqual(validateSite(initial),initial);
 assert.equal(validateSite(initial).design.culture3,undefined);
@@ -37,3 +37,8 @@ const hideCard=structuredClone(individual);hideCard.design.culture3.sections.fin
 assert.equal(publicSite(hideCard).design.culture3.cardOverrides['deo-giang'].title,'Đèo Giàng · văn hóa');
 for(const bad of [{titleSize:90},{titleColor:'red;'},{effect:'script'},{image:'javascript:alert(1)'}]){const broken=structuredClone(individual);broken.design.culture3.cardOverrides.heritage=bad;assert.throws(()=>validateSite(broken));}
 console.log('PASS per-card schema, hidden-section redaction, style validation');
+
+const previous=defaultCulture();delete previous.layout;previous.enabled=true;previous.scheme='light';previous.colors={...previous.colors,bg:'#aaddff',title:'#ffaa77'};previous.hero.title='Banner đã lưu';previous.villages['deo-giang'].image='https://example.org/image.jpg';previous.cardOverrides={'deo-giang':{title:'Đèo Giàng · riêng',titleColor:'#ffe7a0'}};
+const migrated=validateCulture(previous);assert.equal(migrated.layout,'noir');assert.equal(migrated.scheme,'dark');assert.equal(migrated.colors.bg,'#0c1b29');assert.equal(migrated.hero.title,'Banner đã lưu');assert.deepEqual(migrated.villages,previous.villages);assert.deepEqual(migrated.cardOverrides,previous.cardOverrides);assert.equal(migrated.previousAppearance.colors.bg,'#aaddff');assert.deepEqual(validateCulture(migrated),migrated);assert.equal(publicCulture(migrated).previousAppearance,undefined);
+assert(restorePreviousAppearance(migrated));assert.equal(migrated.layout,'classic');assert.equal(migrated.scheme,'light');assert.equal(migrated.colors.bg,'#aaddff');assert.equal(migrated.hero.title,'Banner đã lưu');assert.deepEqual(migrated.cardOverrides,previous.cardOverrides);
+console.log('PASS Noir legacy migration, previous style restoration, unchanged content and identities');
