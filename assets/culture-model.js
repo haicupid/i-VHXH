@@ -2,6 +2,22 @@ import {safeUrl} from './model.js';
 export const VILLAGES=Object.freeze([
  ['deo-giang','Đèo Giàng'],['chien-thang','Chiến Thắng'],['phuong-thong','Phương Thông'],['tan-tien','Tân Tiến'],['phuc-hoa','Phúc Hòa'],['luc-binh','Lục Bình'],['quyet-thang','Quyết Thắng'],['vi-huong','Vi Hương'],['hoa-son','Hoa Sơn'],['cao-loc','Cao Lộc'],['hong-quan','Hồng Quân']
 ]);
+export const CULTURE_CARDS=Object.freeze([
+ ['day','Hành trình 24/11','events'],['festival','Lồng tồng Phủ Thông','events'],
+ ['heritage','Di sản & bản sắc','stories'],['people','Gương sáng văn hóa','stories'],['journey','Hộ chiếu văn hóa số','stories']
+]);
+export const CARD_STYLE_FIELDS=Object.freeze({
+ titleSize:[12,40],bodySize:[10,24],radius:[8,36],shade:[0,100],shine:[0,100]
+});
+export const CARD_COLOR_FIELDS=Object.freeze(['titleColor','bodyColor','eyebrowColor','bg1','bg2','borderColor','tint','hoverColor']);
+export const CARD_CHOICE_FIELDS=Object.freeze({effect:['solid','glass','mirror'],hover:['none','lift','glow'],weight:['400','600','750','850'],font:['system','inter','serif'],position:['center','top','bottom','left','right']});
+export const CARD_COPY=Object.freeze({
+ day:{eyebrow:'Ngày Văn hóa Việt Nam',title:'Hành trình 24/11',body:'Hướng tới 11 thôn · 24 câu chuyện văn hóa. Mục tiêu đề xuất năm 2027.',button:'Khám phá chuyên trang'},
+ festival:{eyebrow:'Lễ hội bản địa',title:'Lồng tồng Phủ Thông',body:'Giới thiệu lễ hội, trò chơi dân gian, chương trình và trải nghiệm. Nội dung cập nhật sau khi xác nhận.',button:'Tìm hiểu lễ hội'},
+ heritage:{eyebrow:'Gìn giữ',title:'Di sản & bản sắc',body:'Lễ hội, tiếng hát Then, đàn tính, ẩm thực và ký ức địa phương.',button:'Xem nội dung'},
+ people:{eyebrow:'Lan tỏa',title:'Gương sáng văn hóa',body:'Người tốt, việc tốt và cách làm hay được cộng đồng ghi nhận.',button:'Xem nội dung'},
+ journey:{eyebrow:'Trải nghiệm',title:'Hộ chiếu văn hóa số',body:'Khám phá thông qua nội dung số và hành trình QR khi triển khai.',button:'Xem nội dung'}
+});
 export const LOOKS=Object.freeze([
  ['dark-solid','Xanh đen'],['dark-glass','Dark Glass'],['dark-mirror','Gương tối'],['light-solid','Sáng truyền thống'],['light-glass','Light Glass'],['light-mirror','Gương sáng']
 ]);
@@ -20,6 +36,22 @@ export function cultureImage(value,kind='village'){
 export const defaultCulture=()=>({enabled:false,scheme:'dark',surface:'solid',opacity:64,blur:18,shine:40,radius:18,columns:4,font:'system',colors:{...darkColors},hero:{title:'Khám phá bản sắc.',subtitle:'Kết nối cộng đồng.',description:'Một không gian để tìm hiểu văn hóa, di sản, lễ hội và những câu chuyện đẹp từ các thôn của Phủ Thông.',image:'assets/img/hero.webp',position:'center',shade:88},sections:CULTURE_SECTIONS.map(([id])=>({id,visible:true})),villages:Object.fromEntries(VILLAGES.map(([id])=>[id,{image:'',caption:'Khám phá văn hóa'}]))});
 const fail=(m)=>{throw Error(m)},text=(x,max,label)=>typeof x==='string'&&x.length<=max?x.trim():fail(label+' không hợp lệ.'),num=(x,min,max,label)=>Number.isInteger(x)&&x>=min&&x<=max?x:fail(label+' không hợp lệ.'),choice=(x,allowed,label)=>allowed.includes(x)?x:fail(label+' không hợp lệ.');
 const image=(x,kind)=>x===''?'':cultureImage(x,kind)||fail('Ảnh không hợp lệ hoặc quá dung lượng cho cấu hình CMS; dùng JPG nén hoặc URL HTTPS.');
+function validateCardOverrides(raw){
+ if(raw===undefined)return undefined;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('Cấu hình từng ô không hợp lệ.');
+ const out={};const villages=new Set(VILLAGES.map(([id])=>id)),valid=new Set([...villages,...CULTURE_CARDS.map(([id])=>id)]);
+ for(const [id,value] of Object.entries(raw)){
+  if(!valid.has(id)||!value||typeof value!=='object'||Array.isArray(value))fail('Mã ô không hợp lệ.');
+  const card={};
+  for(const [k,[min,max]] of Object.entries(CARD_STYLE_FIELDS))if(value[k]!==undefined)card[k]=num(value[k],min,max,k);
+  for(const k of CARD_COLOR_FIELDS)if(value[k]!==undefined){if(typeof value[k]!=='string'||!/^#[0-9a-f]{6}$/i.test(value[k]))fail('Màu từng ô không hợp lệ.');card[k]=value[k]}
+  for(const [k,opts] of Object.entries(CARD_CHOICE_FIELDS))if(value[k]!==undefined)card[k]=choice(value[k],opts,k);
+  for(const [k,max] of Object.entries(villages.has(id)?{title:80}:{title:80,eyebrow:60,body:320,button:60,detail:800}))if(value[k]!==undefined)card[k]=text(value[k],max,k);
+  if(!villages.has(id)&&value.image!==undefined)card.image=image(value.image,'village');
+  if(Object.keys(card).length)out[id]=card;
+ }
+ return out;
+}
 export function validateCulture(raw){
  const d=defaultCulture(); if(raw===undefined)return d;if(!raw||typeof raw!=='object'||typeof raw.enabled!=='boolean')fail('Cấu hình không gian văn hóa không hợp lệ.');
  const scheme=choice(raw.scheme,['dark','light'],'Tông nền'),surface=choice(raw.surface,['solid','glass','mirror'],'Bề mặt');
@@ -28,7 +60,7 @@ export function validateCulture(raw){
  const sections=raw.sections;if(!Array.isArray(sections)||sections.length!==4||new Set(sections.map(x=>x?.id)).size!==4||sections.some(x=>!CULTURE_SECTIONS.some(([id])=>id===x?.id)||typeof x.visible!=='boolean'))fail('Bố cục khối không hợp lệ.');
  if(!sections.find(x=>x.id==='hero').visible)fail('Banner phải hiển thị.');
  const villages={};for(const [id] of VILLAGES){const v=raw.villages?.[id];if(!v)fail('Thiếu cấu hình thôn.');villages[id]={image:image(v.image,'village'),caption:text(v.caption,60,'Dòng mô tả thôn')}}
- return {enabled:raw.enabled,scheme,surface,opacity:num(raw.opacity,35,95,'Độ đục'),blur:num(raw.blur,0,36,'Độ mờ'),shine:num(raw.shine,0,100,'Ánh phản chiếu'),radius:num(raw.radius,8,32,'Bo góc'),columns:num(raw.columns,2,5,'Số cột'),font:choice(raw.font,['inter','system','serif'],'Phông chữ'),colors,hero:{title:text(h.title,90,'Tiêu đề'),subtitle:text(h.subtitle,90,'Dòng nhấn'),description:text(h.description,280,'Mô tả'),image:image(h.image,'banner'),position:choice(h.position,['center','top','bottom','left','right'],'Vị trí ảnh'),shade:num(h.shade,50,100,'Độ tối')},sections:sections.map(x=>({id:x.id,visible:x.visible})),villages}
+ return {enabled:raw.enabled,scheme,surface,opacity:num(raw.opacity,35,95,'Độ đục'),blur:num(raw.blur,0,36,'Độ mờ'),shine:num(raw.shine,0,100,'Ánh phản chiếu'),radius:num(raw.radius,8,32,'Bo góc'),columns:num(raw.columns,2,5,'Số cột'),font:choice(raw.font,['inter','system','serif'],'Phông chữ'),colors,hero:{title:text(h.title,90,'Tiêu đề'),subtitle:text(h.subtitle,90,'Dòng nhấn'),description:text(h.description,280,'Mô tả'),image:image(h.image,'banner'),position:choice(h.position,['center','top','bottom','left','right'],'Vị trí ảnh'),shade:num(h.shade,50,100,'Độ tối')},sections:sections.map(x=>({id:x.id,visible:x.visible})),villages,...(raw.cardOverrides!==undefined?{cardOverrides:validateCardOverrides(raw.cardOverrides)}:{})}
 }
 // Visitor light/dark choice changes default palette values only, never custom colors.
 export function cultureForScheme(c,scheme){
@@ -36,7 +68,12 @@ export function cultureForScheme(c,scheme){
  const from=c.scheme==='light'?lightColors:darkColors,to=scheme==='light'?lightColors:darkColors;
  return {...c,scheme,colors:Object.fromEntries(Object.entries(c.colors).map(([k,v])=>[k,v.toLowerCase()===from[k]?.toLowerCase()?to[k]:v]))};
 }
-export function publicCulture(raw){const c=validateCulture(raw);if(!c.enabled)return undefined;if(!c.sections.find(s=>s.id==='villages').visible)c.villages=defaultCulture().villages;return c}
+export function publicCulture(raw){const c=validateCulture(raw);if(!c.enabled)return undefined;
+ const visible=new Set(c.sections.filter(s=>s.visible).map(s=>s.id));
+ if(!visible.has('villages'))c.villages=defaultCulture().villages;
+ if(c.cardOverrides){for(const [id,group] of [...VILLAGES.map(([id])=>[id,'villages']),...CULTURE_CARDS.map(([id,,group])=>[id,group])])if(!visible.has(group))delete c.cardOverrides[id]}
+ return c
+}
 export async function compressCultureImage(file,kind){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024*1024)fail('Chọn ảnh JPG, PNG hoặc WebP dưới 15 MB.');
  const max=kind==='banner'?1280:720,url=URL.createObjectURL(file);

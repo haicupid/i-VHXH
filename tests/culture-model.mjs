@@ -29,3 +29,11 @@ const custom=validateCulture(c);custom.colors.heroBg='#800020';custom.colors.tit
 const alternate=cultureForScheme(custom,'dark');assert.equal(alternate.colors.heroBg,'#800020');assert.equal(alternate.colors.title,'#ffaabb');assert.equal(alternate.scheme,'dark');
 assert.throws(()=>validateCulture({...custom,colors:{...custom.colors,heroBg:'red;'}}));
 console.log('PASS old color config migration and custom palette priority');
+const individual=structuredClone(next);
+individual.design.culture3.cardOverrides={'deo-giang':{title:'Đèo Giàng · văn hóa',titleSize:22,titleColor:'#ffe7a0',effect:'mirror',shade:60},heritage:{title:'Di sản Phủ Thông',body:'Nội dung kiểm thử',image:'https://example.org/image.jpg',hover:'lift',borderColor:'#123456'}};
+assert.deepEqual(validateSite(individual).design.culture3.cardOverrides,individual.design.culture3.cardOverrides);
+assert.equal(publicSite(individual).design.culture3.cardOverrides.heritage.title,'Di sản Phủ Thông');
+const hideCard=structuredClone(individual);hideCard.design.culture3.sections.find(x=>x.id==='stories').visible=false;assert.equal(publicSite(hideCard).design.culture3.cardOverrides.heritage,undefined);
+assert.equal(publicSite(hideCard).design.culture3.cardOverrides['deo-giang'].title,'Đèo Giàng · văn hóa');
+for(const bad of [{titleSize:90},{titleColor:'red;'},{effect:'script'},{image:'javascript:alert(1)'}]){const broken=structuredClone(individual);broken.design.culture3.cardOverrides.heritage=bad;assert.throws(()=>validateSite(broken));}
+console.log('PASS per-card schema, hidden-section redaction, style validation');

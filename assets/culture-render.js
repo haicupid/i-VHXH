@@ -1,9 +1,9 @@
 import {node,icon,route,link} from './ui.js';
-import {cultureImage,VILLAGES} from './culture-model.js';
+import {cultureImage,VILLAGES,CARD_COPY} from './culture-model.js';
 const picture=(value,kind)=>{const url=cultureImage(value,kind);if(!url)return null;const img=node('img','c3-image');img.src=url.startsWith('assets/')?route(url):url;img.alt='';img.referrerPolicy='no-referrer';img.loading=kind==='banner'?'eager':'lazy';img.addEventListener('error',()=>img.remove(),{once:true});return img};
 const btn=(label,fn,cls='c3-btn')=>{const b=node('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 const group=(tag,cls,...children)=>{const e=node(tag,cls);e.append(...children);return e};
-const heading=(eyebrow,title,description)=>group('header','c3-section-head',group('div','',node('span','c3-eyebrow',eyebrow),node('h2','',title),...(description?[node('p','',description)]:[])));
+const heading=(eyebrow,title,description,meta)=>group('header','c3-section-head',group('div','',node('span','c3-eyebrow',eyebrow),node('h2','',title),...(description?[node('p','',description)]:[])),...(meta?[node('span','c3-section-meta',meta)]:[]));
 export function applyCultureStyle(el,c){
  el.dataset.scheme=c.scheme;el.dataset.surface=c.surface;el.dataset.cultureFont=c.font;el.dataset.cultureColumns=String(c.columns);
  for(const [k,v] of Object.entries(c.colors))el.style.setProperty('--c3-'+k,v);
@@ -16,6 +16,18 @@ const staticDetails={
  people:['Gương sáng văn hóa','Câu chuyện người tốt, việc tốt, nghệ nhân và mô hình tiêu biểu được xác minh và đồng ý công khai sẽ được cập nhật tại đây.'],
  journey:['Hộ chiếu văn hóa số','Dự kiến kết nối các điểm văn hóa qua QR, thuyết minh, câu hỏi tương tác. Chưa tổ chức hành trình chính thức.']
 };
+function applyCard(card,id,override={},imageValue=''){
+ card.classList.add('c3-editable-card');card.dataset.cardId=id;
+ const vars={titleSize:'title-size',bodySize:'body-size',radius:'radius',shade:'shade',shine:'shine',titleColor:'title-color',bodyColor:'body-color',eyebrowColor:'eyebrow-color',bg1:'bg1',bg2:'bg2',borderColor:'border-color',tint:'tint',hoverColor:'hover-color',weight:'weight'};
+ for(const [key,name] of Object.entries(vars))if(override[key]!==undefined)card.style.setProperty('--card-'+name, String(override[key])+(['titleSize','bodySize','radius'].includes(key)?'px':['shade','shine'].includes(key)?'%':''));
+ if(override.effect)card.dataset.cardEffect=override.effect;
+ if(override.borderColor)card.dataset.cardBorder='custom';
+ if(override.hover)card.dataset.cardHover=override.hover;
+ if(override.font)card.dataset.cardFont=override.font;
+ if(override.bg1||override.bg2)card.classList.add('c3-card-palette');
+ const img=picture(imageValue,'village');if(img){card.classList.add('has-photo');if(override.position)img.style.objectPosition=override.position;card.prepend(img);img.addEventListener('error',()=>card.classList.remove('has-photo'),{once:true})}
+ return card;
+}
 export function cultureHome(c,workContent,{preview=false}={}){
  const root=node('section','culture3');applyCultureStyle(root,c);
  const publicView=node('div','c3-public');const workView=node('div','c3-work');workView.hidden=true;workView.append(heading('Hệ sinh thái công cụ số','Không gian công vụ','Các ứng dụng và nội dung chuyên môn hiện có.'),workContent);
@@ -24,12 +36,19 @@ export function cultureHome(c,workContent,{preview=false}={}){
  const tab=(work)=>{publicView.hidden=work;workView.hidden=!work;cultureTab.setAttribute('aria-pressed',String(!work));workTab.setAttribute('aria-pressed',String(work))};tabs.append(cultureTab,workTab);tab(false);
  const dialog=node('dialog','c3-dialog');const title=node('h2'),copy=node('p'),rows=node('div','c3-detail-rows');dialog.append(btn('Đóng',()=>dialog.close(),'c3-dialog-close'),title,copy,rows,btn('Quay lại',()=>dialog.close()));dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.setAttribute('aria-label','Thông tin văn hóa');
  function detail(t,p,items=[],facility=false){title.textContent=t;copy.textContent=p;rows.replaceChildren();for(const [label,desc] of items){const row=node('div','c3-detail-row');row.append(node('strong','',label),node('p','',desc));rows.append(row)}if(facility&&!preview){const a=link('Tra cứu thiết chế i-TCVH','https://i-tcvh.web.app','c3-btn','external');a.target='_blank';a.rel='noopener noreferrer';rows.append(a)}dialog.showModal();}
- function open(id){detail(...staticDetails[id])}
+ const overrides=c.cardOverrides||{};
+ function open(id){const v=overrides[id]||{};detail(v.title||staticDetails[id][0],v.detail||staticDetails[id][1])}
+ function copyFor(id){return {...CARD_COPY[id],...overrides[id]}}
+ function feature(id,date=false){
+  const v=copyFor(id),header=node('div','c3-tile-label');header.append(node('span','c3-eyebrow',v.eyebrow));if(!date){const mark=node('span','c3-tile-icon');mark.append(icon(({festival:'heritage',heritage:'book',people:'user',journey:'globe'})[id]||'grid',21));header.append(mark)}const action=btn(v.button||CARD_COPY[id].button,()=>open(id),'c3-btn small');action.append(icon('arrow',16));const body=group('div','c3-card-content',header,node('h3','',v.title||CARD_COPY[id].title),node('p','',v.body),action);
+  const card=date?group('article','c3-tile c3-event',group('div','c3-date',node('strong','','24'),node('small','','THÁNG 11')),body):group('article','c3-tile',body);
+  return applyCard(card,id,overrides[id],v.image||'');
+ }
  const hero=node('section','c3-hero');const hp=picture(c.hero.image,'banner');if(hp){hp.style.objectPosition=c.hero.position;hero.append(hp)}const heroBody=node('div','c3-hero-body');const h=node('h1');h.append(document.createTextNode(c.hero.title),node('br'),node('span','',c.hero.subtitle));heroBody.append(node('span','c3-eyebrow','Không gian văn hóa số · Phủ Thông'),h,node('p','',c.hero.description));const ctas=node('div','c3-buttons');if(c.sections.find(x=>x.id==='villages').visible)ctas.append(btn('Khám phá 11 thôn',()=>root.querySelector('.c3-villages')?.scrollIntoView({block:'start',behavior:'smooth'})));ctas.append(btn('Hành trình văn hóa số',()=>open('journey'),'c3-btn secondary'));heroBody.append(ctas);hero.append(heroBody);
- const events=node('section','c3-section');events.append(heading('Sự kiện trọng tâm','Sắc màu văn hóa 2027'));const day=group('article','c3-tile c3-event',group('div','c3-date',node('strong','','24'),node('small','','THÁNG 11')),group('div','',node('span','c3-eyebrow','Ngày Văn hóa Việt Nam'),node('h3','','Hành trình 24/11'),node('p','','Hướng tới 11 thôn · 24 câu chuyện văn hóa. Mục tiêu đề xuất năm 2027.'),btn('Khám phá chuyên trang',()=>open('day'),'c3-btn small')));const fest=group('article','c3-tile',node('span','c3-eyebrow','Lễ hội bản địa'),node('h3','','Lồng tồng Phủ Thông'),node('p','','Giới thiệu lễ hội, trò chơi dân gian, chương trình và trải nghiệm. Nội dung cập nhật sau khi xác nhận.'),btn('Tìm hiểu lễ hội',()=>open('festival'),'c3-btn small'));events.append(group('div','c3-features',day,fest));
- const villageSection=node('section','c3-section c3-villages');villageSection.append(heading('Khám phá địa phương','Mỗi thôn, một bản sắc','Chọn một thôn để khám phá văn hóa và thiết chế.'));const vg=node('div','c3-village-grid');
- for(const [id,name] of VILLAGES){const v=c.villages[id];const card=btn('',()=>detail(name,'Hồ sơ văn hóa của thôn đang được xây dựng từ tư liệu được xác minh.',[['Thiết chế văn hóa','Tra cứu hồ sơ công khai i-TCVH'],['Câu chuyện bản sắc','Hình ảnh và tư liệu do địa phương cung cấp'],['Hoạt động cộng đồng','Sự kiện, gương sáng, mô hình tiêu biểu']],true),'c3-village');const pic=picture(v.image,'village');if(pic){card.classList.add('has-photo');card.append(pic);pic.addEventListener('error',()=>card.classList.remove('has-photo'),{once:true})};const mark=node('span','c3-village-icon');mark.append(icon('home',24));card.append(mark,group('span','c3-village-copy',node('strong','',name),node('small','',v.caption||'Khám phá văn hóa')));vg.append(card)}villageSection.append(vg);
- const stories=node('section','c3-section');stories.append(heading('Văn hóa trong đời sống','Câu chuyện Phủ Thông'));const tiles=node('div','c3-stories');for(const [id,eyebrow,head,body] of [['heritage','Gìn giữ','Di sản & bản sắc','Lễ hội, tiếng hát Then, đàn tính, ẩm thực và ký ức địa phương.'],['people','Lan tỏa','Gương sáng văn hóa','Người tốt, việc tốt và cách làm hay được cộng đồng ghi nhận.'],['journey','Trải nghiệm','Hộ chiếu văn hóa số','Khám phá thông qua nội dung số và hành trình QR khi triển khai.']])tiles.append(group('article','c3-tile',node('span','c3-eyebrow',eyebrow),node('h3','',head),node('p','',body),btn('Xem nội dung',()=>open(id),'c3-btn small')));stories.append(tiles);
+ const events=node('section','c3-section');events.append(heading('Sự kiện trọng tâm','Sắc màu văn hóa 2027'));events.append(group('div','c3-features',feature('day',true),feature('festival')));
+ const villageSection=node('section','c3-section c3-villages');villageSection.append(heading('Khám phá địa phương','Mỗi thôn, một bản sắc','Chọn một thôn để khám phá văn hóa và thiết chế.','11 thôn'));const vg=node('div','c3-village-grid');
+ for(const [id,name] of VILLAGES){const v=c.villages[id];const card=btn('',()=>detail(name,'Hồ sơ văn hóa của thôn đang được xây dựng từ tư liệu được xác minh.',[['Thiết chế văn hóa','Tra cứu hồ sơ công khai i-TCVH'],['Câu chuyện bản sắc','Hình ảnh và tư liệu do địa phương cung cấp'],['Hoạt động cộng đồng','Sự kiện, gương sáng, mô hình tiêu biểu']],true),'c3-village');applyCard(card,id,overrides[id],v.image);const mark=node('span','c3-village-icon');mark.append(icon('home',24));const arrow=node('span','c3-village-arrow');arrow.append(icon('arrow',18));card.append(mark,group('span','c3-village-copy',node('strong','',overrides[id]?.title||name),node('small','',v.caption||'Khám phá văn hóa')),arrow);vg.append(card)}villageSection.append(vg);
+ const stories=node('section','c3-section');stories.append(heading('Văn hóa trong đời sống','Câu chuyện Phủ Thông'));const tiles=node('div','c3-stories');for(const id of ['heritage','people','journey'])tiles.append(feature(id));stories.append(tiles);
  const modules={hero,events,villages:villageSection,stories};for(const s of c.sections)if(s.visible)publicView.append(modules[s.id]);
  root.append(tabs,publicView,workView,dialog);
  return root;

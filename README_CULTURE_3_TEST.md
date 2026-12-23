@@ -18,3 +18,9 @@ Mở rộng tùy chọn design.culture3 trong schemaVersion 2, không thêm coll
 - node tests/culture-model.mjs: kiểm tra cấu hình cũ, ID cố định, ảnh/URL, lọc nháp, rollback, menu/trang cũ.
 - Bản cô lập bằng config.js = null: mở /quan-tri/, bật mẫu, sửa tiêu đề/caption, lưu nháp -> trang công khai cũ, công bố thử -> đúng 11 thôn và nội dung, chuyển công vụ -> đủ ứng dụng giả lập; ảnh nền toàn khung từ preset và giữ icon; liên kết i-TCVH; xem trước điện thoại không tràn ngang. Không dùng dữ liệu sản xuất.
 - Bộ tests/culture-browser.cjs bao gồm nén/tải ảnh thật (fixture); tests/firestore.rules.cjs phải chạy với emulator, không phải Firebase chính thức. Chạy theo hướng dẫn môi trường tests trong README_CMS_TEST.md và workflow cms-test.yml, bổ sung node tests/culture-model.mjs và node tests/culture-browser.cjs. Việc xác minh Rules trực tiếp cần chủ dự án đăng nhập.
+
+## Quản trị từng ô
+- Văn hóa số 3.0 → Giao diện từng thôn / Giao diện từng ô văn hóa & sự kiện. 11 thôn, hai ô sự kiện, ba ô câu chuyện; nội dung hiển thị, ảnh nền, cỡ/màu chữ, font, độ đậm, màu viền/nền, hiệu ứng và hover có thể chỉnh riêng. Mã thôn và tên chính thức trong hồ sơ không đổi.
+- Ô không có tùy chọn riêng dùng thiết kế chung. Áp dụng kiểu cho cả nhóm chỉ sao chép kiểu chữ, màu và hiệu ứng, không sao chép nội dung hoặc ảnh. Đặt lại kiểu không xóa nội dung.
+- cardOverrides là phần tùy chọn trong cấu hình CMS v2; cấu hình cũ vẫn hợp lệ, khối ẩn không xuất bản override. Không thay đổi quyền hoặc Rules. Giữ giới hạn 450 KB toàn tài liệu; ưu tiên URL HTTPS cho số lượng ảnh lớn.
+- Kiểm thử thêm: node tests/culture-cards-browser.cjs trên bản cô lập có config.js null và tests/demo-apps.js làm assets/demo.js.
