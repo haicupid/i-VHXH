@@ -1,4 +1,6 @@
 import { appCard, icon, link, node, route } from './ui.js';
+import { cultureHome, applyCultureStyle } from './culture-render.js';
+import {darkColors,lightColors} from './culture-model.js';
 import { safeUrl, searchApps } from './model.js';
 import { BUILTINS, contentUrl, imageUrl, isBuiltin, validateSite } from './cms-model.js';
 export const currentPageId = () => document.body.dataset.page==='custom'?new URLSearchParams(location.search).get('id')||'':document.body.dataset.page;
@@ -21,13 +23,24 @@ function refreshCatalog(grid,apps,failed){grid._apps=apps;grid._failed=failed;co
 function refreshGuides(section,apps){const items=apps.filter(a=>safeUrl(a.guideUrl));section.replaceChildren();const title=section.dataset.title;if(title)section.append(node('h2','',title));if(!items.length)section.hidden=true;else{section.hidden=false;const ul=node('ul');for(const a of items){const li=node('li');li.append(safeLink(a.name,safeUrl(a.guideUrl)));ul.append(li)}section.append(ul)}}
 export function updateCatalogs(target,apps,failed=false){for(const grid of target.querySelectorAll('[data-cms-catalog]'))refreshCatalog(grid,apps,failed);for(const section of target.querySelectorAll('[data-cms-guides]'))refreshGuides(section,apps);}
 export function renderPage(site,id,target,apps=[],{preview=false}={}){
+ target._cultureThemeCleanup?.();target._cultureThemeCleanup=null;
  const page=site.pages.find(p=>p.id===id&&(preview||p.visible));target.replaceChildren();target.className=id==='home'?'home-main':'wrap page-content';if(!page){target.append(node('h1','cms-hidden-page','Trang chưa được công bố'),safeLink('Về trang chủ',route(''),'button'));return}
- if(id!=='home')target.append(node('h1','',page.title));
+ const culture=id==='home'&&site.design.culture3?.enabled?site.design.culture3:null;const renderTarget=culture?node('div','c3-legacy'):target;
+ if(id!=='home')renderTarget.append(node('h1','',page.title));
  for(const b of page.blocks.filter(b=>b.visible||preview)){
   if(!b.visible)continue;let section;if(b.type==='hero'){section=hero(b);}else if(b.type==='catalog'){section=catalog(b,apps,id,preview);}else if(b.type==='guides'){section=node('section','panel cms-block');section.dataset.cmsGuides='true';section.dataset.title=b.title;refreshGuides(section,apps);}else{section=node('section',`${id==='home'?'wrap ':''}cms-block ${b.type==='notice'?'cms-notice':'panel'}`);if(b.title)section.append(node('h2','',b.title));if(b.text)section.append(node('p','',b.text));if(b.type==='image'){const image=picture(b.image,b.label||b.title);if(image)section.append(image);if(b.label)section.append(node('small','',b.label))}if(b.type==='link'){const url=contentPath(b.url);if(url)section.append(safeLink(b.label||'Mở liên kết',url,'button','external'));}}
-  target.append(section);
+  renderTarget.append(section);
  }
- if(id==='home'){const waves=node('div','light-waves');waves.setAttribute('aria-hidden','true');const pic=node('img');pic.src=route('assets/img/waves.svg');pic.alt='';waves.append(pic);target.append(waves)}
+ if(culture){
+  const hub=cultureHome(culture,renderTarget,{preview});target.append(hub);
+  if(!preview){
+   const selector=document.querySelector('#theme'),system=window.matchMedia('(prefers-color-scheme: light)');
+   let preference='';try{preference=localStorage.getItem('ivhxh.theme')||''}catch{}
+   if(!['dark','light','system'].includes(preference)){document.documentElement.dataset.theme=culture.scheme;if(selector)selector.value=culture.scheme}
+   const sync=()=>{const raw=document.documentElement.dataset.theme;const scheme=raw==='system'?(system.matches?'light':'dark'):raw==='light'?'light':'dark';applyCultureStyle(hub,scheme===culture.scheme?culture:{...culture,scheme,colors:scheme==='light'?lightColors:darkColors})};
+   selector?.addEventListener('change',sync);system.addEventListener('change',sync);target._cultureThemeCleanup=()=>{selector?.removeEventListener('change',sync);system.removeEventListener('change',sync)};sync();
+  }
+ }else if(id==='home'){const waves=node('div','light-waves');waves.setAttribute('aria-hidden','true');const pic=node('img');pic.src=route('assets/img/waves.svg');pic.alt='';waves.append(pic);target.append(waves)}
  if(!preview)document.title=`${page.title} | ${site.brand.name}`;
 }
 export function renderPreview(site,id,target,apps){const header=node('header','site-header');const brand=link(site.brand.name,route(''),'brand');header.append(brand,node('span','brand-caption'),node('nav','main-nav'));const main=node('main');const footer=node('footer','site-footer');for(const [cls,value] of [['footer-item',site.footer.place],['copyright',site.footer.copyright],['footer-item developer',site.footer.developer]]){const p=node('span',cls);p.append(node('span','',value));footer.append(p)}target.replaceChildren(header,main,footer);applyShell(site,{header,footer,current:id,preview:true});renderPage(site,id,main,apps,{preview:true});for(const a of target.querySelectorAll('a'))a.addEventListener('click',e=>e.preventDefault());}

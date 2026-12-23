@@ -1,0 +1,38 @@
+import {node,route} from './ui.js';
+import {defaultCulture,validateCulture,compressCultureImage,cultureImage,LOOKS,COLOR_LABELS,darkColors,lightColors,VILLAGES,CULTURE_SECTIONS} from './culture-model.js';
+import {cultureHome} from './culture-render.js';
+const button=(label,action,cls='button')=>{const b=node('button',cls,label);b.type='button';b.addEventListener('click',action);return b};
+const group=(tag,cls,...items)=>{const x=node(tag,cls);x.append(...items);return x};
+export function renderCultureAdmin(content,draft,{touch,mark,rerender}){
+ draft.design.culture3??=defaultCulture();const c=draft.design.culture3;
+ const notice=node('p','status','Chỉ tài khoản có quyền siteAdmin mới chỉnh sửa. Lưu bản nháp không công bố; công bố dùng quy trình CMS hiện có. Ảnh tải từ máy sẽ tự nén để lưu chung, hoặc nhập URL HTTPS của ảnh.');
+ content.append(node('h2','','Không gian văn hóa số 3.0'),notice);
+ const preview=node('div','c3-admin-preview cms-card');const view=node('div','c3-live');const editor=node('div','c3-editor');const layout=group('div','c3-admin-split',editor,preview);content.append(layout);
+ function refresh(){try{const checked=validateCulture(c);const dummy=node('div','cms-block');dummy.append(node('p','','Danh mục ứng dụng thực tế vẫn giữ nguyên ở khu vực công vụ.'));view.replaceChildren(cultureHome(checked,dummy,{preview:true}));}catch(e){view.textContent=e.message}}
+ const change=()=>{touch();refresh()};
+ const field=(label,value,set,{type='text',choices,max,min,step}={})=>{const w=node('label','',label);let el;
+ if(choices){el=node('select');for(const [v,l] of choices){const o=node('option','',l);o.value=v;el.append(o)}el.value=value}
+ else if(type==='textarea'){el=node('textarea');el.value=value;el.rows=3}
+ else{el=node('input');el.type=type;if(type==='checkbox')el.checked=value;else el.value=value}
+ if(max!==undefined)type==='number'||type==='range'?el.max=max:el.maxLength=max;if(min!==undefined)el.min=min;if(step!==undefined)el.step=step;
+ el.addEventListener(type==='checkbox'||choices?'change':'input',()=>{set(type==='checkbox'?el.checked:['range','number'].includes(type)?Number(el.value):el.value);change()});w.append(el);return w};
+ function card(label){const d=node('details','cms-card c3-admin-card');d.append(node('summary','',label));return d}
+ function grid(...nodes){return group('div','form-grid',...nodes)}
+ function imageField(label,object,key,kind){const wrapper=node('div','c3-admin-image');const sample=node('img');sample.alt='Ảnh xem trước';sample.referrerPolicy='no-referrer';const show=()=>{const url=cultureImage(object[key],kind);sample.hidden=!url;if(url)sample.src=url.startsWith('assets/')?route(url):url;else sample.removeAttribute('src')};show();
+ const url=node('input');url.type='text';url.placeholder='URL HTTPS hoặc ảnh có sẵn';url.value=object[key].startsWith('data:')?'':object[key];const urlLabel=group('label','',node('span','','Đường dẫn ảnh (không bắt buộc)'),url);
+ const file=node('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';const upload=group('label','',node('span','',label),file);
+ const set=val=>{object[key]=val;url.value=val.startsWith('data:')?'':val;show();change()};
+ file.addEventListener('change',async()=>{if(!file.files[0])return;try{const result=await compressCultureImage(file.files[0],kind);if(!content.contains(wrapper))return;set(result);mark('Ảnh đã nén và đưa vào bản nháp.')}catch(e){mark(e.message,true)}finally{file.value=''}});
+ const actions=group('div','cms-actions',button('Áp dụng URL',()=>{const val=url.value.trim();if(val&&!cultureImage(val,kind)){mark('URL ảnh không hợp lệ.',true);return}set(val)}),button(kind==='banner'?'Ảnh banner mặc định':'Bỏ ảnh nền thôn',()=>set(kind==='banner'?'assets/img/hero.webp':'')));
+ wrapper.append(sample,upload,urlLabel,actions,node('small','status',kind==='banner'?'Ảnh banner được tự nén đến khoảng 56 KB.':'Ảnh phủ kín toàn khung, giữ biểu tượng và tên thôn; tự nén đến khoảng 20 KB.'));return wrapper;}
+ editor.append(field('Bật trang chủ văn hóa 3.0',c.enabled,v=>c.enabled=v,{type:'checkbox'}));
+ const styles=card('Phong cách UI · Sáng / Tối / Kính');styles.open=true;const looks=node('div','c3-look-grid');for(const [id,label] of LOOKS){const b=button(label,()=>{const [scheme,surface]=id.split('-');c.scheme=scheme;c.surface=surface;draft.design.defaultTheme=scheme;c.colors={...(scheme==='light'?lightColors:darkColors)};c.opacity=surface==='mirror'?65:surface==='glass'?55:64;c.blur=surface==='mirror'?24:18;c.shine=surface==='mirror'?75:40;touch();rerender()});b.dataset.look=id;b.setAttribute('aria-pressed',String(id===c.scheme+'-'+c.surface));looks.append(b)}
+ styles.append(looks,grid(field('Bề mặt',c.surface,v=>c.surface=v,{choices:[['solid','Phẳng'],['glass','Liquid Glass'],['mirror','Mirror Glass']]}),field('Độ đục kính (%)',c.opacity,v=>c.opacity=v,{type:'number',min:35,max:95}),field('Độ mờ hậu cảnh (px)',c.blur,v=>c.blur=v,{type:'number',min:0,max:36}),field('Ánh phản chiếu (%)',c.shine,v=>c.shine=v,{type:'number',min:0,max:100}),field('Phông chữ',c.font,v=>c.font=v,{choices:[['inter','Inter'],['system','Hệ thống'],['serif','Serif']]}),field('Bo góc',c.radius,v=>c.radius=v,{type:'number',min:8,max:32}),field('Số cột thôn (máy tính)',c.columns,v=>c.columns=v,{type:'number',min:2,max:5})));
+ const colors=card('Tùy chỉnh màu sắc');colors.append(grid(...Object.keys(COLOR_LABELS).map(k=>field(COLOR_LABELS[k],c.colors[k],v=>c.colors[k]=v,{type:'color'}))));editor.append(styles,colors);
+ const hero=card('Banner và nội dung chữ');hero.append(grid(field('Tiêu đề chính',c.hero.title,v=>c.hero.title=v,{max:90}),field('Dòng tiêu đề bổ sung',c.hero.subtitle,v=>c.hero.subtitle=v,{max:90}),field('Mô tả',c.hero.description,v=>c.hero.description=v,{type:'textarea',max:280}),field('Vị trí ảnh',c.hero.position,v=>c.hero.position=v,{choices:[['center','Giữa'],['top','Trên'],['bottom','Dưới'],['left','Trái'],['right','Phải']]}),field('Độ tối phủ ảnh (%)',c.hero.shade,v=>c.hero.shade=v,{type:'number',min:50,max:100})),imageField('Tải ảnh banner từ máy',c.hero,'image','banner'));editor.append(hero);
+ const modules=card('Bố cục trang chủ');for(let i=0;i<c.sections.length;i++){const s=c.sections[i],label=CULTURE_SECTIONS.find(([id])=>id===s.id)[1];const up=button('Lên',()=>{[c.sections[i],c.sections[i-1]]=[c.sections[i-1],c.sections[i]];touch();rerender()}),down=button('Xuống',()=>{[c.sections[i],c.sections[i+1]]=[c.sections[i+1],c.sections[i]];touch();rerender()});up.disabled=i===0;down.disabled=i===c.sections.length-1;const checkbox=field(label,s.visible,v=>s.visible=v,{type:'checkbox'});checkbox.querySelector('input').disabled=s.id==='hero';modules.append(group('div','c3-block-row',checkbox,up,down))}editor.append(modules);
+ const vill=card('Giao diện từng thôn');const selector=node('select');const box=node('div');for(const [id,name] of VILLAGES){const o=node('option','',name);o.value=id;selector.append(o)}
+ const renderVillage=()=>{const value=c.villages[selector.value];box.replaceChildren(field('Dòng giới thiệu dưới tên thôn',value.caption,v=>value.caption=v,{max:60}),imageField('Ảnh nền toàn bộ ô thôn',value,'image','village'))};selector.addEventListener('change',renderVillage);vill.append(group('label','',node('span','','Chọn thôn'),selector),box);renderVillage();editor.append(vill);
+ preview.append(node('h3','','Xem trước trực tiếp'),node('p','status','Xem trước cấu hình nháp, không gửi dữ liệu thật.'),view);refresh();
+ editor.append(button('Khôi phục mặc định giao diện 3.0',()=>{const enabled=c.enabled;draft.design.culture3=defaultCulture();draft.design.culture3.enabled=enabled;draft.design.defaultTheme='dark';touch();rerender()}));
+}

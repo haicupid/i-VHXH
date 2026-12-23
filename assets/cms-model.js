@@ -1,4 +1,5 @@
 import { safeUrl } from './model.js';
+import { validateCulture, publicCulture } from './culture-model.js';
 export const CMS_SCHEMA = 2;
 export const BUILTINS = Object.freeze({home:'',apps:'ung-dung/',guide:'huong-dan/',about:'gioi-thieu/'});
 export const PALETTES = ['original','teal','violet','slate','forest'];
@@ -30,6 +31,7 @@ export function validateSite(raw){
  const b=raw.brand,d=raw.design,f=raw.footer;
  const brand={name:str(b.name,36,'Tên website',true),caption:str(b.caption,150,'Dòng nhận diện'),logo:optionalUrl(b.logo,imageUrl,'Logo'),favicon:optionalUrl(b.favicon,imageUrl,'Favicon'),description:str(b.description,400,'Mô tả')};
  const design={palette:choice(d.palette,PALETTES,'Màu'),font:choice(d.font,FONTS,'Phông'),defaultTheme:choice(d.defaultTheme,['dark','light','system'],'Chế độ'),columns:choice(d.columns,['auto','2','3','4'],'Số cột'),cardSize:choice(d.cardSize,['original','compact'],'Kích thước'),radius:choice(d.radius,['original','soft','square'],'Bo góc'),width:choice(d.width,['original','wide','narrow'],'Chiều rộng')};
+ if(d.culture3!==undefined) design.culture3=validateCulture(d.culture3);
  const footer={place:str(f.place,120,'Địa điểm'),copyright:str(f.copyright,180,'Bản quyền'),developer:str(f.developer,120,'Tác giả'),showTheme:flag(f.showTheme),links:arr(f.links,12,'Liên kết chân trang').map(l=>({id:id(l.id),label:str(l.label,80,'Tên liên kết',true),url:optionalUrl(l.url,contentUrl,'Liên kết')}))};unique(footer.links,'Chân trang');
  const pages=arr(raw.pages,40,'Trang').map(p=>{const key=id(p.id);assert(isBuiltin(key)||!reserved.has(key),'Không được dùng tên trang dành riêng.');const blocks=arr(p.blocks,45,'Khối nội dung').map(v=>({id:id(v.id),type:choice(v.type,Object.keys(BLOCK_TYPES),'Loại khối'),title:str(v.title,150,'Tiêu đề'),text:str(v.text,12000,'Nội dung'),url:optionalUrl(v.url,contentUrl,'Liên kết'),label:str(v.label,150,'Nhãn'),image:optionalUrl(v.image,imageUrl,'Hình ảnh'),visible:flag(v.visible)}));unique(blocks,'Khối');assert(blocks.filter(b=>b.type==='catalog').length<=1,'Mỗi trang chỉ có một danh mục ứng dụng.');assert(blocks.filter(b=>b.type==='guides').length<=1,'Mỗi trang chỉ có một danh sách hướng dẫn.');return {id:key,title:str(p.title,120,'Tên trang',true),visible:flag(p.visible),blocks}});unique(pages,'Trang');
  for(const key of Object.keys(BUILTINS)) assert(pages.some(p=>p.id===key),`Không được xóa trang ${key}.`);
@@ -44,6 +46,7 @@ export function publicSite(site){
  out.pages=out.pages.filter(p=>p.visible||isBuiltin(p.id)).map(p=>({...p,title:p.visible?p.title:defaults.pages.find(v=>v.id===p.id).title,blocks:p.visible?p.blocks.filter(b=>b.visible):[]}));
  const eligible=out.menus.filter(m=>m.visible&&(!site.pages.some(p=>p.id===m.target)||out.pages.some(p=>p.id===m.target&&p.visible)));
  out.menus=eligible.filter(m=>!m.parent||eligible.some(parent=>parent.id===m.parent));
+ if(out.design.culture3){const visible=publicCulture(out.design.culture3);if(visible)out.design.culture3=visible;else delete out.design.culture3;}
  out.media=[];return validateSite(out);
 }
 export function downloadJson(data,name){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}

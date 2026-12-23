@@ -1,0 +1,36 @@
+const {chromium}=require('playwright');const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const ctx=await browser.newContext({viewport:{width:1440,height:1000}});
+ const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ const base='http://127.0.0.1:8765/';
+ await page.goto(base+'quan-tri/');
+ await page.getByRole('button',{name:'Văn hóa số 3.0',exact:true}).click();
+ await page.getByLabel('Bật trang chủ văn hóa 3.0').check();
+ await page.getByRole('button',{name:'Light Glass',exact:true}).click();
+ await page.getByText('Banner và nội dung chữ',{exact:true}).click();
+ await page.getByLabel('Tiêu đề chính',{exact:true}).fill('Kiểm thử Phủ Thông 2027');
+ await page.getByText('Giao diện từng thôn',{exact:true}).click();
+ await page.getByLabel('Dòng giới thiệu dưới tên thôn').fill('Ảnh nền kiểm thử');
+ // Actual local-image compression path (fixture only; config.js is null).
+ await page.getByLabel('Ảnh nền toàn bộ ô thôn',{exact:true}).setInputFiles('assets/img/hero.webp');
+ await page.locator('.c3-village.has-photo').waitFor();
+ assert.equal(await page.locator('.c3-village.has-photo .c3-village-icon svg').count(),1);
+ await page.getByRole('button',{name:'Lưu bản nháp',exact:true}).click();
+ await page.getByText('Đã lưu bản nháp.',{exact:true}).waitFor();
+ const publicPage=await ctx.newPage();publicPage.on('pageerror',e=>errors.push(e.message));await publicPage.goto(base);
+ await publicPage.getByText('i-PAGD',{exact:true}).first().waitFor();assert.equal(await publicPage.locator('.culture3').count(),0);
+ await page.getByRole('button',{name:'Công bố',exact:true}).click();await page.getByText('Đã công bố website.',{exact:true}).waitFor();
+ await publicPage.reload();await publicPage.locator('.culture3 h1').waitFor();
+ assert.match(await publicPage.locator('.culture3 h1').innerText(),/Kiểm thử Phủ Thông 2027/);
+ assert.equal(await publicPage.locator('.culture3').getAttribute('data-scheme'),'light');
+ assert.equal(await publicPage.locator('.c3-village').count(),11);
+ assert.equal(await publicPage.locator('.c3-village.has-photo img').count(),1);
+ assert.equal(await publicPage.locator('.c3-village.has-photo .c3-village-icon svg').count(),1);
+ await publicPage.getByRole('button',{name:'Đèo Giàng Ảnh nền kiểm thử'}).click();assert.equal(await publicPage.getByRole('link',{name:'Tra cứu thiết chế i-TCVH'}).getAttribute('href'),'https://i-tcvh.web.app');await publicPage.getByRole('button',{name:'Quay lại'}).click();
+ await publicPage.getByRole('button',{name:'Ứng dụng công vụ'}).click();assert(await publicPage.getByText('i-PAGD',{exact:true}).first().isVisible());assert(await publicPage.getByText('i-TCVH',{exact:true}).first().isVisible());
+ await publicPage.getByRole('button',{name:'Khám phá văn hóa'}).click();
+ await publicPage.setViewportSize({width:390,height:844});const width=await publicPage.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));assert(width.scroll<=width.width+2,JSON.stringify(width));
+ await publicPage.screenshot({path:'cms-culture-mobile-test.png',fullPage:true});
+ assert.deepEqual(errors,[]);console.log('Culture 3.0 integration, local image, draft isolation, publish, links, 11 villages, legacy apps, mobile: PASS');await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

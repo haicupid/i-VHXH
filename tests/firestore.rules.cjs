@@ -12,7 +12,7 @@ const fs=require('node:fs');
   await setDoc(doc(d,'admins/test-editor'),{active:true});
   await setDoc(doc(d,'applications/existing'),{published:true});
  });
- const config={schemaVersion:2,brand:{},design:{},footer:{},pages:[],menus:[],media:[]};
+ const config={schemaVersion:2,brand:{},design:{culture3:{enabled:true,scheme:'light',surface:'glass',villages:{'deo-giang':{image:'https://example.org/fixture.jpg'}}}},footer:{},pages:[],menus:[],media:[]};
  const draft={config,revision:1,updatedAt:serverTimestamp(),updatedBy:'test-admin'};
  const published={config,revision:1,updatedAt:serverTimestamp()};
  await assertSucceeds(getDoc(doc(unauth,'applications/existing')));
