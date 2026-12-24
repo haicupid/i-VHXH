@@ -1,15 +1,41 @@
 import { setupShell, appCard, link } from './ui.js';
 import { searchApps, safeUrl } from './model.js';
-import { getStore, mode } from './store-v2.js';
+import { getStore, mode } from './store-v2.js?v=20261224-startup';
 
 setupShell();
-if(document.body.dataset.page !== 'admin') getStore().then(store=>import('./cms-render.js').then(m=>m.setupPublicCMS(store))).catch(()=>{});
-const catalog = document.querySelector('#app-grid');
-const details = document.querySelector('#app-links');
-const guides = document.querySelector('#guide-links');
-if (catalog || details || guides) initializeCatalog();
+const home = document.body.dataset.page === 'home' && document.body.hasAttribute('data-home-loading');
+if (home) {
+  const main = document.querySelector('#main');
+  const status = document.querySelector('#home-startup-status');
+  const slow = setTimeout(() => {
+    if (document.body.hasAttribute('data-home-loading'))
+      status.textContent = 'Kết nối đang chậm. Anh/chị có thể tải lại hoặc mở danh mục ứng dụng.';
+  }, 8000);
+  const ready = () => { clearTimeout(slow); document.body.removeAttribute('data-home-loading'); };
+  const unavailable = () => {
+    clearTimeout(slow);
+    if (document.body.hasAttribute('data-home-loading')) {
+      status.textContent = 'Chưa thể tải giao diện đã công bố. Vui lòng tải lại hoặc mở danh mục ứng dụng.';
+      main.querySelector('.home-startup-progress')?.setAttribute('hidden', '');
+    }
+  };
+  const legacy = () => {
+    main.replaceChildren(document.querySelector('#home-legacy').content.cloneNode(true));
+    ready();
+    initializeCatalog();
+  };
+  // Resolve the published configuration before showing any homepage. Load the renderer in parallel.
+  Promise.all([getStore(), import('./cms-render.js?v=20261224-startup')]).then(([store, cms]) => {
+    if (!store?.watchSitePublished) { legacy(); return; }
+    return cms.setupPublicCMS(store, { onHomeReady: ready, onHomeEmpty: legacy, onHomeError: unavailable });
+  }).catch(unavailable);
+} else {
+  if (document.body.dataset.page !== 'admin')
+    Promise.all([getStore(), import('./cms-render.js?v=20261224-startup')]).then(([store, cms]) => cms.setupPublicCMS(store)).catch(()=>{});
+  if (document.querySelector('#app-grid, #app-links, #guide-links')) initializeCatalog();
+}
 if (document.body.dataset.page === 'admin') {
-  import('./admin-v2.js')
+  import('./admin-v2.js?v=20261224-startup')
     .then((module) => module.setupAdmin())
     .catch(() => {
       document.querySelector('#admin-status').textContent =
@@ -18,6 +44,9 @@ if (document.body.dataset.page === 'admin') {
 }
 
 async function initializeCatalog() {
+  const catalog = document.querySelector('#app-grid');
+  const details = document.querySelector('#app-links');
+  const guides = document.querySelector('#guide-links');
   const status = document.querySelector('#catalog-status');
   const search = document.querySelector('#app-search');
   const demoNotice = document.querySelector('#preview-note');

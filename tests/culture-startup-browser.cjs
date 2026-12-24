@@ -1,0 +1,42 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const {defaultSite}=await import('../assets/cms-model.js');
+ const {defaultCulture}=await import('../assets/culture-model.js');
+ const config=defaultSite();config.design.culture3={...defaultCulture(),enabled:true};
+ config.design.culture3.hero.title='Banner công bố';
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const base='http://127.0.0.1:8765/';
+ const context=await browser.newContext({viewport:{width:1440,height:900}});
+ await context.addInitScript(config=>{localStorage.setItem('ivhxh.preview.cms.v2',JSON.stringify({draft:null,published:{revision:1,config},history:[]}));localStorage.setItem('ivhxh.theme','light')},config);
+ const page=await context.newPage();
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ let release;const gate=new Promise(resolve=>release=resolve);
+ await page.route('**/assets/demo.js',async route=>{await gate;await route.continue()});
+ await page.goto(base,{waitUntil:'commit'});
+ await page.locator('.home-startup').waitFor();
+ await page.waitForTimeout(1100);
+ assert.equal(await page.locator('.hero:visible, .c3-hero:visible, .site-header:visible').count(),0);
+ assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(12, 27, 41)');
+ release();
+ await page.locator('.culture3[data-culture-layout="noir"]').waitFor();
+ assert.equal(await page.locator('.c3-hero h1').innerText(),'Banner công bố\nKết nối cộng đồng.');
+ assert.equal(await page.locator('.home-startup').count(),0);
+ assert.equal(await page.locator('.site-header:visible').count(),1);
+ assert.equal(await page.locator('.c3-village').count(),11);
+ await page.getByRole('button',{name:'Ứng dụng công vụ'}).click();
+ await page.getByText('i-PAGD',{exact:true}).first().waitFor();
+ await page.reload();await page.locator('.c3-hero').waitFor();
+ assert.deepEqual(errors,[]);
+ // An actually unpublished CMS still gets the original functional catalog.
+ const empty=await browser.newPage();await empty.goto(base);
+ await empty.locator('#app-grid').waitFor();await empty.getByText('i-PAGD',{exact:true}).first().waitFor();
+ assert.equal(await empty.locator('.home-startup').count(),0);
+ // If a module request fails, keep a recoverable loading/error screen instead of flashing legacy.
+ const blocked=await context.newPage();await blocked.route('**/assets/demo.js',r=>r.abort());
+ await blocked.goto(base);await blocked.getByText('Chưa thể tải giao diện đã công bố.',{exact:false}).waitFor();
+ assert.equal(await blocked.locator('.hero:visible, .c3-hero:visible').count(),0);
+ assert(await blocked.getByRole('link',{name:'Ứng dụng',exact:true}).isVisible());
+ console.log('PASS delayed startup, authoritative Noir, reload, work catalog, unpublished legacy fallback and recoverable failure');
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

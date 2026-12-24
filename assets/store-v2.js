@@ -100,7 +100,7 @@ export function getStore() {
   storePromise ??=
     mode === 'demo'
       ? demoStore()
-      : import('./firebase-v2.js').then((module) =>
+      : import('./firebase-v2.js?v=20261224-startup').then((module) =>
           module.connect(firebaseConfig),
         );
   return storePromise;

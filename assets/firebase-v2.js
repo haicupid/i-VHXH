@@ -66,7 +66,13 @@ export function connect(config) {
         (snapshot) => update(snapshot.data()?.active === true, snapshot.data() || {}),
         error,
       ),
-    watchSitePublished: (update, error) => watchRecord(publicRef, update, error),
+    watchSitePublished: (update, error, {waitForServer=false}={}) =>
+      waitForServer
+        ? onSnapshot(publicRef, {includeMetadataChanges:true}, snapshot => {
+            // Cached absence or stale appearance is not an authoritative release.
+            if (!snapshot.metadata.fromCache) update(snapshot.exists() ? snapshot.data() : null);
+          }, error)
+        : watchRecord(publicRef, update, error),
     watchSiteDraft: (update, error) => watchRecord(draftRef, update, error),
     saveSiteDraft: (config, expected) => runTransaction(db, async tx => {
       const draft = await tx.get(draftRef); checkRevision(draft, expected);

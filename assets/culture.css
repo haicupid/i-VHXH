@@ -163,3 +163,18 @@ html[data-culture-shell="noir"] .site-header .nav-link[aria-current]{background:
 html[data-culture-shell="noir"] .site-header .nav-link[aria-current] svg{color:currentColor}
 html[data-culture-shell="noir"] .site-header .nav-link:not([aria-current]):hover{background:var(--c3-shell-surface)}
 html[data-culture-shell="noir"] .site-footer{background:var(--c3-shell-bg);border-top:1px solid color-mix(in srgb,var(--c3-shell-ink) 17%,transparent);color:var(--c3-shell-ink)}
+
+/* Initial public-home surface: never paint the legacy home while checking the published CMS. */
+body[data-home-loading]{color-scheme:dark;background:#0c1b29;color:#eff4f7}
+body[data-home-loading] > .site-header,body[data-home-loading] > .site-footer{display:none}
+body[data-home-loading] > #main{min-height:100svh;display:grid;place-items:center;padding:28px}
+.home-startup{max-width:440px;width:100%;text-align:center;padding:30px 16px;color:#eff4f7}
+.home-startup-brand{font-size:clamp(42px,8vw,70px);font-weight:850;letter-spacing:-.055em;color:#eec792;line-height:1.1}
+.home-startup-caption{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#d4e2e8;margin:14px 0 28px}
+#home-startup-status{font-size:14px;color:#b6c9d7;min-height:2.8em;margin:0}
+.home-startup-progress{position:relative;overflow:hidden;width:110px;height:3px;border-radius:3px;background:#223a49;margin:12px auto 22px}
+.home-startup-progress:not([hidden])::before{content:"";position:absolute;inset:0;width:45%;border-radius:inherit;background:#e7b47c;animation:home-startup-progress 1.1s ease-in-out infinite alternate}
+@keyframes home-startup-progress{from{transform:translateX(0)}to{transform:translateX(122%)}}
+.home-startup-links{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;font-size:13px}
+.home-startup-links a{color:#eec792;text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){.home-startup-progress::before{animation:none!important}}

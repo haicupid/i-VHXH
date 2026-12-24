@@ -6,7 +6,7 @@ import {
   parseBackup,
   validateApp,
 } from './model.js';
-import { getStore, mode } from './store-v2.js';
+import { getStore, mode } from './store-v2.js?v=20261224-startup';
 import { appCard, node } from './ui.js';
 import { setupCmsAdmin } from './cms-admin.js';
 
