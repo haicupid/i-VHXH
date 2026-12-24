@@ -20,7 +20,7 @@ import {
   limit,
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import { sorted, sameApp } from './model.js';
-import { validateSite, publicSite } from './cms-model.js';
+import { validateSite, publicSite } from './cms-model.js?v=20261224-village-stories';
 
 export function connect(config) {
   const firebase = initializeApp(config);

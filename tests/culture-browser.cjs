@@ -49,7 +49,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  assert.equal(await publicPage.locator('.c3-village').count(),11);
  assert.equal(await publicPage.locator('.c3-village.has-photo img').count(),1);
  assert.equal(await publicPage.locator('.c3-village.has-photo .c3-village-icon svg').count(),1);
- await publicPage.getByRole('button',{name:'Đèo Giàng Ảnh nền kiểm thử'}).click();assert.equal(await publicPage.getByRole('link',{name:'Tra cứu thiết chế i-TCVH'}).getAttribute('href'),'https://i-tcvh.web.app');await publicPage.getByRole('button',{name:'Quay lại'}).click();
+ await publicPage.getByRole('button',{name:'Đèo Giàng Ảnh nền kiểm thử'}).click();assert.equal(await publicPage.locator('dialog a[href*="i-tcvh"]').count(),0);assert(await publicPage.locator('dialog.c3-village-article').isVisible());await publicPage.getByRole('button',{name:'Quay lại'}).click();
  await publicPage.getByRole('button',{name:'Ứng dụng công vụ'}).click();assert(await publicPage.getByText('i-PAGD',{exact:true}).first().isVisible());assert(await publicPage.getByText('i-TCVH',{exact:true}).first().isVisible());
  await publicPage.getByRole('button',{name:'Khám phá văn hóa'}).click();
  await publicPage.setViewportSize({width:390,height:844});const width=await publicPage.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}));assert(width.scroll<=width.width+2,JSON.stringify(width));

@@ -2,6 +2,9 @@ import {safeUrl} from './model.js';
 export const VILLAGES=Object.freeze([
  ['deo-giang','Đèo Giàng'],['chien-thang','Chiến Thắng'],['phuong-thong','Phương Thông'],['tan-tien','Tân Tiến'],['phuc-hoa','Phúc Hòa'],['luc-binh','Lục Bình'],['quyet-thang','Quyết Thắng'],['vi-huong','Vi Hương'],['hoa-son','Hoa Sơn'],['cao-loc','Cao Lộc'],['hong-quan','Hồng Quân']
 ]);
+export const VILLAGE_STORY_FIELDS=Object.freeze([
+ ['intro','Lời giới thiệu',550],['heritage','Bản sắc & ký ức',850],['festivals','Lễ hội & đời sống',850],['community','Con người & câu chuyện đẹp',850]
+]);
 export const CULTURE_CARDS=Object.freeze([
  ['day','Hành trình 24/11','events'],['festival','Lồng tồng Phủ Thông','events'],
  ['heritage','Di sản & bản sắc','stories'],['people','Gương sáng văn hóa','stories'],['journey','Hộ chiếu văn hóa số','stories']
@@ -71,7 +74,7 @@ export function validateCulture(raw){
  const h=raw.hero;if(!h||typeof h!=='object')fail('Banner không hợp lệ.');
  const sections=raw.sections;if(!Array.isArray(sections)||sections.length!==4||new Set(sections.map(x=>x?.id)).size!==4||sections.some(x=>!CULTURE_SECTIONS.some(([id])=>id===x?.id)||typeof x.visible!=='boolean'))fail('Bố cục khối không hợp lệ.');
  if(!sections.find(x=>x.id==='hero').visible)fail('Banner phải hiển thị.');
- const villages={};for(const [id] of VILLAGES){const v=raw.villages?.[id];if(!v)fail('Thiếu cấu hình thôn.');villages[id]={image:image(v.image,'village'),caption:text(v.caption,60,'Dòng mô tả thôn')}}
+ const villages={};for(const [id] of VILLAGES){const v=raw.villages?.[id];if(!v)fail('Thiếu cấu hình thôn.');villages[id]={image:image(v.image,'village'),caption:text(v.caption,60,'Dòng mô tả thôn')};for(const [key,label,max] of VILLAGE_STORY_FIELDS){if(v[key]!==undefined){const value=text(v[key],max,label);if(value)villages[id][key]=value}}}
  const out={enabled:raw.enabled,layout,...appearance,hero:{title:text(h.title,90,'Tiêu đề'),subtitle:text(h.subtitle,90,'Dòng nhấn'),description:text(h.description,280,'Mô tả'),image:image(h.image,'banner'),position:choice(h.position,['center','top','bottom','left','right'],'Vị trí ảnh'),shade:num(h.shade,50,100,'Độ tối')},sections:sections.map(x=>({id:x.id,visible:x.visible})),villages,...(raw.cardOverrides!==undefined?{cardOverrides:validateCardOverrides(raw.cardOverrides)}:{}),...(raw.previousAppearance!==undefined?{previousAppearance:validateAppearance(raw.previousAppearance,d.colors)}:{})};
  // Migrate presentation only. Legacy published records remain intact in Firestore;
  // retain the old style as a restorable configuration when an admin next saves.

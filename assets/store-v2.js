@@ -1,6 +1,6 @@
 import { firebaseConfig } from '../config.js';
 import { sorted, sameApp } from './model.js';
-import { validateSite, publicSite } from './cms-model.js';
+import { validateSite, publicSite } from './cms-model.js?v=20261224-village-stories';
 
 const localhost = ['localhost', '127.0.0.1', '[::1]'].includes(
   location.hostname,
@@ -100,7 +100,7 @@ export function getStore() {
   storePromise ??=
     mode === 'demo'
       ? demoStore()
-      : import('./firebase-v2.js?v=20261224-startup').then((module) =>
+      : import('./firebase-v2.js?v=20261224-village-stories').then((module) =>
           module.connect(firebaseConfig),
         );
   return storePromise;

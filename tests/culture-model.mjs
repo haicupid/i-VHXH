@@ -42,3 +42,10 @@ const previous=defaultCulture();delete previous.layout;previous.enabled=true;pre
 const migrated=validateCulture(previous);assert.equal(migrated.layout,'noir');assert.equal(migrated.scheme,'dark');assert.equal(migrated.colors.bg,'#0c1b29');assert.equal(migrated.hero.title,'Banner đã lưu');assert.deepEqual(migrated.villages,previous.villages);assert.deepEqual(migrated.cardOverrides,previous.cardOverrides);assert.equal(migrated.previousAppearance.colors.bg,'#aaddff');assert.deepEqual(validateCulture(migrated),migrated);assert.equal(publicCulture(migrated).previousAppearance,undefined);
 assert(restorePreviousAppearance(migrated));assert.equal(migrated.layout,'classic');assert.equal(migrated.scheme,'light');assert.equal(migrated.colors.bg,'#aaddff');assert.equal(migrated.hero.title,'Banner đã lưu');assert.deepEqual(migrated.cardOverrides,previous.cardOverrides);
 console.log('PASS Noir legacy migration, previous style restoration, unchanged content and identities');
+{
+ const {defaultCulture,validateCulture,publicCulture}=await import('../assets/culture-model.js');
+ const c=defaultCulture();c.enabled=true;c.villages['luc-binh'].intro='  Giới thiệu thử  ';c.villages['luc-binh'].heritage='Văn hóa thử';c.villages['luc-binh'].community='';
+ const checked=validateCulture(c);assert.equal(checked.villages['luc-binh'].intro,'Giới thiệu thử');assert.equal(checked.villages['luc-binh'].community,undefined);assert.equal(publicCulture(checked).villages['luc-binh'].heritage,'Văn hóa thử');
+ checked.sections.find(x=>x.id==='villages').visible=false;assert.equal(publicCulture(checked).villages['luc-binh'].heritage,undefined);
+ c.villages['luc-binh'].intro='x'.repeat(551);assert.throws(()=>validateCulture(c));console.log('PASS editorial village stories, compatibility, length and hidden section redaction');
+}

@@ -6,9 +6,9 @@ import {
   parseBackup,
   validateApp,
 } from './model.js';
-import { getStore, mode } from './store-v2.js?v=20261224-startup';
+import { getStore, mode } from './store-v2.js?v=20261224-village-stories';
 import { appCard, node } from './ui.js';
-import { setupCmsAdmin } from './cms-admin.js';
+import { setupCmsAdmin } from './cms-admin.js?v=20261224-village-stories';
 
 const byId = (id) => document.getElementById(id);
 const iconLabels = [
