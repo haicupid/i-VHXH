@@ -1,6 +1,6 @@
 import { setupShell, appCard, link } from './ui.js';
 import { searchApps, safeUrl } from './model.js';
-import { getStore, mode } from './store-v2.js?v=20261224-articles';
+import { getStore, mode } from './store-v2.js?v=20261224-topics';
 
 setupShell();
 const home = document.body.dataset.page === 'home' && document.body.hasAttribute('data-home-loading');
@@ -25,17 +25,17 @@ if (home) {
     initializeCatalog();
   };
   // Resolve the published configuration before showing any homepage. Load the renderer in parallel.
-  Promise.all([getStore(), import('./cms-render.js?v=20261224-articles')]).then(([store, cms]) => {
+  Promise.all([getStore(), import('./cms-render.js?v=20261224-topics')]).then(([store, cms]) => {
     if (!store?.watchSitePublished) { legacy(); return; }
     return cms.setupPublicCMS(store, { onHomeReady: ready, onHomeEmpty: legacy, onHomeError: unavailable });
   }).catch(unavailable);
 } else {
   if (document.body.dataset.page !== 'admin')
-    Promise.all([getStore(), import('./cms-render.js?v=20261224-articles')]).then(([store, cms]) => cms.setupPublicCMS(store)).catch(()=>{});
+    Promise.all([getStore(), import('./cms-render.js?v=20261224-topics')]).then(([store, cms]) => cms.setupPublicCMS(store)).catch(()=>{});
   if (document.querySelector('#app-grid, #app-links, #guide-links')) initializeCatalog();
 }
 if (document.body.dataset.page === 'admin') {
-  import('./admin-v2.js?v=20261224-articles')
+  import('./admin-v2.js?v=20261224-topics')
     .then((module) => module.setupAdmin())
     .catch(() => {
       document.querySelector('#admin-status').textContent =

@@ -1,13 +1,13 @@
-import { BLOCK_TYPES, defaultSite, validateSite, copy, uid, newBlock, isBuiltin, imageUrl, downloadJson } from './cms-model.js?v=20261224-articles';
+import { BLOCK_TYPES, defaultSite, validateSite, copy, uid, newBlock, isBuiltin, imageUrl, downloadJson } from './cms-model.js?v=20261224-topics';
 import { node, route } from './ui.js';
-import { applyDesign, renderPreview } from './cms-render.js?v=20261224-articles';
-import { createVillageArticleAdmin } from './village-articles-admin.js?v=20261224-articles';
-import { renderCultureAdmin } from './culture-admin.js?v=20261224-articles';
+import { applyDesign, renderPreview } from './cms-render.js?v=20261224-topics';
+import { createVillageArticleAdmin } from './village-articles-admin.js?v=20261224-topics';
+import { renderCultureAdmin } from './culture-admin.js?v=20261224-topics';
 const $=id=>document.getElementById(id);
 const button=(label,fn,variant='')=>{const b=node('button',`button ${variant}`,label);b.type='button';b.addEventListener('click',fn);return b;};
 const options=(pairs,current)=>{const select=node('select');for(const [value,label] of pairs){const o=node('option','',label);o.value=value;select.append(o)}select.value=current;return select;};
 export function setupCmsAdmin(store,appsProvider){
- const nav=$('cms-nav'),content=$('cms-content'),appPanel=$('app-panel'),cmsPanel=$('cms-panel'),status=$('cms-status'),tabs=[['apps','Ứng dụng'],['overview','Tổng quan'],['design','Giao diện'],['culture','Văn hóa số 3.0'],['articles','Bài viết thôn'],['pages','Trang & bố cục'],['menu','Menu'],['media','Kho ảnh'],['footer','Chân trang'],['preview','Xem trước'],['history','Xuất bản & sao lưu']];
+ const nav=$('cms-nav'),content=$('cms-content'),appPanel=$('app-panel'),cmsPanel=$('cms-panel'),status=$('cms-status'),tabs=[['apps','Ứng dụng'],['overview','Tổng quan'],['design','Giao diện'],['culture','Văn hóa số 3.0'],['articles','Bài viết văn hóa'],['pages','Trang & bố cục'],['menu','Menu'],['media','Kho ảnh'],['footer','Chân trang'],['preview','Xem trước'],['history','Xuất bản & sao lưu']];
  let allowed=false,draft=defaultSite(),draftRevision=0,pubRevision=0,latest=null,dirty=false,busy=false,stopDraft,stopPub,tab='apps',selectedPage='home',previewPage='home',device='desktop',message='',error=false,articleAdmin=null;
  const mark=(text='',isError=false)=>{message=text;error=isError;status.textContent=message||`${dirty?'Có thay đổi chưa lưu':'Đã tải bản nháp'} · Nháp v${draftRevision} / Công bố v${pubRevision}`;status.classList.toggle('error',error);};
  const touch=()=>{dirty=true;mark()};

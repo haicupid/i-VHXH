@@ -1,15 +1,15 @@
 import {node,route} from './ui.js';
-import {ARTICLE_CATEGORIES,articleDate,sortArticles} from './village-articles-model.js?v=20261224-articles';
-import {cultureImage} from './culture-model.js?v=20261224-articles';
+import {ARTICLE_CATEGORIES,articleDate,sortArticles} from './village-articles-model.js?v=20261224-topics';
+import {cultureImage} from './culture-model.js?v=20261224-topics';
 const group=(tag,cls,...children)=>{const n=node(tag,cls);n.append(...children);return n};
 const button=(label,fn,cls='c3-btn secondary')=>{const b=node('button',cls,label);b.type='button';b.onclick=fn;return b};
 const normalize=value=>String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/đ/gi,'d').toLowerCase();
 function cover(value,alt){
  const url=cultureImage(value,'village');if(!url)return null;const img=node('img','va-article-image');img.alt=alt;img.loading='lazy';img.referrerPolicy='no-referrer';img.src=url.startsWith('assets/')?route(url):url;img.onerror=()=>img.remove();return img;
 }
-export function renderVillageArticles(container,store,village,{initialArticle='',onLink=null}={}){
+export function renderVillageArticles(container,store,village,{initialArticle='',onLink=null,topic=false}={}){
  const section=node('section','va-public'),heading=node('h3','va-heading','Tin bài & câu chuyện'),controls=node('div','va-filters'),list=node('div','va-list');
- const input=node('input');input.type='search';input.placeholder='Tìm bài viết';input.setAttribute('aria-label','Tìm bài viết thôn');
+ const input=node('input');input.type='search';input.placeholder='Tìm bài viết';input.setAttribute('aria-label',topic?'Tìm bài viết chuyên mục':'Tìm bài viết thôn');
  const categories=node('select');categories.setAttribute('aria-label','Lọc danh mục bài viết');const all=node('option','','Tất cả chủ đề');all.value='';categories.append(all);for(const k of ARTICLE_CATEGORIES){const opt=node('option','',k);opt.value=k;categories.append(opt)}
  controls.append(input,categories);section.append(heading,controls,list);container.append(section);
  let articles=[],selected=initialArticle,loaded=false,closed=false,visibleCount=12;
@@ -32,7 +32,7 @@ export function renderVillageArticles(container,store,village,{initialArticle=''
      }
    }
    controls.hidden=!articles.length;
-   if(!articles.length){list.append(node('p','status','Chưa có bài viết được công bố tại thôn này.'));return}
+   if(!articles.length){list.append(node('p','status',topic?'Chưa có bài viết được công bố tại chuyên mục này.':'Chưa có bài viết được công bố tại thôn này.'));return}
    const q=normalize(input.value),category=categories.value;
    const filtered=sortArticles(articles).filter(a=>(!category||a.content.category===category)&&normalize(a.content.title+' '+a.content.summary).includes(q));
    if(!filtered.length){list.append(node('p','status','Không tìm thấy bài viết phù hợp.'));return}

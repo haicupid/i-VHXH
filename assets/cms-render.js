@@ -1,8 +1,8 @@
 import { appCard, icon, link, node, route } from './ui.js';
-import { cultureHome, applyCultureStyle } from './culture-render.js?v=20261224-articles';
-import {cultureForScheme} from './culture-model.js?v=20261224-articles';
+import { cultureHome, applyCultureStyle } from './culture-render.js?v=20261224-topics';
+import {cultureForScheme} from './culture-model.js?v=20261224-topics';
 import { safeUrl, searchApps } from './model.js';
-import { BUILTINS, contentUrl, imageUrl, isBuiltin, validateSite } from './cms-model.js?v=20261224-articles';
+import { BUILTINS, contentUrl, imageUrl, isBuiltin, validateSite } from './cms-model.js?v=20261224-topics';
 export const currentPageId = () => document.body.dataset.page==='custom'?new URLSearchParams(location.search).get('id')||'':document.body.dataset.page;
 const imgPath = value => {const v=imageUrl(value);return v?(v.startsWith('assets/')?route(v):v):''};
 const contentPath = value => {const v=contentUrl(value);return v?(v.startsWith('https:')?v:route(v)):''};

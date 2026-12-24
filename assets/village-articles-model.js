@@ -1,8 +1,8 @@
-import { VILLAGES, cultureImage } from './culture-model.js?v=20261224-articles';
+import { VILLAGES, CULTURE_CARDS, cultureImage } from './culture-model.js?v=20261224-topics';
 export const ARTICLE_CATEGORIES=['Bản sắc & di sản','Lễ hội & sự kiện','Con người & gương sáng','Đời sống cộng đồng','Điểm đến & trải nghiệm','Tin hoạt động'];
 export const ARTICLE_ID=/^[a-z0-9][a-z0-9-]{0,63}$/;
 export function checkArticlePath(village,id){
- if(!VILLAGES.some(([key])=>key===village)||(id!==undefined&&!ARTICLE_ID.test(id)))throw Error('Mã thôn hoặc bài viết không hợp lệ.');
+ if(![...VILLAGES,...CULTURE_CARDS].some(([key])=>key===village)||(id!==undefined&&!ARTICLE_ID.test(id)))throw Error('Mã thôn, chuyên mục hoặc bài viết không hợp lệ.');
 }
 const text=(value,max,label,required=false)=>{
  if(typeof value!=='string'||value.length>max||(required&&!value.trim()))throw Error(label+' không hợp lệ (tối đa '+max+' ký tự).');

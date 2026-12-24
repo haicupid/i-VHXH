@@ -1,6 +1,6 @@
 import { node, route } from './ui.js';
-import { VILLAGES, compressCultureImage } from './culture-model.js?v=20261224-articles';
-import { ARTICLE_CATEGORIES, emptyArticle, validateArticle, articleDate, sortArticles } from './village-articles-model.js?v=20261224-articles';
+import { VILLAGES, CULTURE_CARDS, compressCultureImage } from './culture-model.js?v=20261224-topics';
+import { ARTICLE_CATEGORIES, emptyArticle, validateArticle, articleDate, sortArticles } from './village-articles-model.js?v=20261224-topics';
 const button=(label,fn,cls='button')=>{const b=node('button',cls,label);b.type='button';b.onclick=fn;return b};
 const select=(pairs,value)=>{const s=node('select');for(const [key,label] of pairs){const o=node('option','',label);o.value=key;s.append(o)}s.value=value;return s};
 const wrap=(label,control)=>{const n=node('label','',label);n.append(control);return n};
@@ -8,7 +8,7 @@ const group=(tag,cls,...children)=>{const n=node(tag,cls);n.append(...children);
 export function createVillageArticleAdmin(store){
  const root=node('section','va-admin'),status=node('p','status'),list=node('div','va-admin-list'),editor=node('div','va-admin-editor');
  let village=VILLAGES[0][0],drafts=[],published=[],stopDraft,stopPub,disposed=false,generation=0,readyDraft=false,readyPub=false,busy=false,dirty=false,selection=null;
- const villageSelect=select(VILLAGES,village);const add=button('+ Thêm bài viết',()=>{if(canLeave())openNew()},'button primary');
+ const villageSelect=node('select');for(const [label,choices] of [['11 thôn',VILLAGES],['Chuyên mục Phủ Thông',CULTURE_CARDS]]){const g=node('optgroup');g.label=label;for(const [key,name] of choices){const o=node('option','',name);o.value=key;g.append(o)}villageSelect.append(g)}villageSelect.value=village;const add=button('+ Thêm bài viết',()=>{if(canLeave())openNew()},'button primary');
  const reload=button('Tải lại',()=>{if(canLeave())bind(village)});
  const say=(message,error=false)=>{status.textContent=message;status.classList.toggle('error',error)};
  const canLeave=()=>!busy&&(!dirty||confirm('Bỏ thay đổi chưa lưu của bài viết này?'));
@@ -17,7 +17,7 @@ export function createVillageArticleAdmin(store){
  const clear=()=>{selection=null;dirty=false;editor.replaceChildren(node('p','status','Chọn bài ở danh sách hoặc thêm bài mới.'))};
  function drawList(){
    list.replaceChildren();if(!readyDraft||!readyPub){list.append(node('p','status','Đang tải danh sách…'));return;}
-   if(!rows().length)list.append(node('p','status','Thôn chưa có bài viết.'));
+   if(!rows().length)list.append(node('p','status','Mục này chưa có bài viết.'));
    for(const row of rows()){
      const d=get(drafts,row.id),p=get(published,row.id),article=d?.content||p.content,changed=!!p&&!!d&&JSON.stringify(d.content)!==JSON.stringify(p.content);
      const state=!p?'Bản nháp':changed?'Có chỉnh sửa chưa công bố':'Đã công bố';
@@ -28,7 +28,7 @@ export function createVillageArticleAdmin(store){
  function bind(v){
    generation++;const g=generation;stopDraft?.();stopPub?.();village=v;villageSelect.value=v;readyDraft=readyPub=false;drafts=[];published=[];clear();drawList();say('Đang tải bài viết…');add.disabled=true;
    const error=()=>{if(disposed||g!==generation)return;readyDraft=readyPub=false;add.disabled=true;list.replaceChildren();editor.replaceChildren(node('p','status','Không thể đọc bài viết. Hãy kiểm tra quyền quản trị hoặc kết nối.'));say('Chưa kết nối được kho bài viết. Kiểm tra quyền Firebase.',true)};
-   const loaded=()=>{drawList();if(readyDraft&&readyPub){add.disabled=false;if(!selection)say('Chọn hoặc tạo bài viết cho thôn.')}};
+   const loaded=()=>{drawList();if(readyDraft&&readyPub){add.disabled=false;if(!selection)say('Chọn hoặc tạo bài viết cho mục đã chọn.')}};
    stopDraft=store.watchVillageDrafts(v,values=>{if(disposed||g!==generation)return;drafts=values;readyDraft=true;loaded()},error);
    stopPub=store.watchVillageArticles(v,values=>{if(disposed||g!==generation)return;published=values;readyPub=true;loaded()},error);
  }
@@ -79,7 +79,7 @@ export function createVillageArticleAdmin(store){
    editor.replaceChildren(form);
  }
  villageSelect.onchange=()=>{const v=villageSelect.value;if(canLeave())bind(v);else villageSelect.value=village};
- root.append(node('h2','','Tin bài của 11 thôn'),node('p','status','Từng bài được lưu và công bố riêng. Nội dung đã công bố vẫn giữ nguyên khi chỉnh bản nháp. Không cần công bố lại toàn website.'),group('div','cms-actions',wrap('Chọn thôn viết bài',villageSelect),add,reload),status,group('div','va-admin-layout',list,editor));
+ root.append(node('h2','','Tin bài văn hóa'),node('p','status','Từng bài được lưu và công bố riêng. Nội dung đã công bố vẫn giữ nguyên khi chỉnh bản nháp. Không cần công bố lại toàn website.'),group('div','cms-actions',wrap('Chọn thôn hoặc chuyên mục',villageSelect),add,reload),status,group('div','va-admin-layout',list,editor));
  bind(village);
  return {root,isDirty:()=>dirty,dispose:()=>{disposed=true;generation++;stopDraft?.();stopPub?.();clear()}};
 }

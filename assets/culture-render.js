@@ -1,6 +1,6 @@
 import {node,icon,route,link} from './ui.js';
-import {renderVillageArticles} from './village-articles-render.js?v=20261224-articles';
-import {cultureImage,VILLAGES,CARD_COPY,VILLAGE_STORY_FIELDS} from './culture-model.js?v=20261224-articles';
+import {renderVillageArticles} from './village-articles-render.js?v=20261224-topics';
+import {cultureImage,VILLAGES,CULTURE_CARDS,CARD_COPY,VILLAGE_STORY_FIELDS} from './culture-model.js?v=20261224-topics';
 const picture=(value,kind)=>{const url=cultureImage(value,kind);if(!url)return null;const img=node('img','c3-image');img.src=url.startsWith('assets/')?route(url):url;img.alt='';img.referrerPolicy='no-referrer';img.loading=kind==='banner'?'eager':'lazy';img.addEventListener('error',()=>img.remove(),{once:true});return img};
 const btn=(label,fn,cls='c3-btn')=>{const b=node('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 const group=(tag,cls,...children)=>{const e=node(tag,cls);e.append(...children);return e};
@@ -45,7 +45,7 @@ export function cultureHome(c,workContent,{preview=false,onEditCard=null,selecte
   if(!dialog.open)dialog.showModal();
  }
  const overrides=c.cardOverrides||{};
- function open(id){const v=overrides[id]||{};detail(v.title||staticDetails[id][0],v.detail||staticDetails[id][1])}
+ function open(id,articleId=''){const v=overrides[id]||{};if(!Object.hasOwn(staticDetails,id))return;detail(v.title||staticDetails[id][0],v.detail||staticDetails[id][1]);if(articleStore&&!preview){stopVillageArticles=renderVillageArticles(rows,articleStore,id,{topic:true,initialArticle:articleId,onLink:post=>{const url=new URL(location.href);url.search='';url.hash='chuyen-muc='+encodeURIComponent(id)+'&bai='+encodeURIComponent(post);return url.href}});}}
  function copyFor(id){return {...CARD_COPY[id],...overrides[id]}}
  function feature(id,date=false){
   const v=copyFor(id),header=node('div','c3-tile-label');header.append(node('span','c3-eyebrow',v.eyebrow));if(!date){const mark=node('span','c3-tile-icon');mark.append(icon(({festival:'heritage',heritage:'book',people:'user',journey:'globe'})[id]||'grid',21));header.append(mark)}const action=btn(v.button||CARD_COPY[id].button,()=>open(id),'c3-btn small');action.append(icon('arrow',16));const body=group('div','c3-card-content',header,node('h3','',v.title||CARD_COPY[id].title),node('p','',v.body),action);
@@ -88,8 +88,8 @@ export function cultureHome(c,workContent,{preview=false,onEditCard=null,selecte
  const stories=node('section','c3-section');stories.append(heading('Văn hóa trong đời sống','Câu chuyện Phủ Thông'));const tiles=node('div','c3-stories');for(const id of ['heritage','people','journey'])tiles.append(feature(id));stories.append(tiles);
  const modules={hero,events,villages:villageSection,stories};for(const s of c.sections)if(s.visible)publicView.append(modules[s.id]);
  root.append(tabs,publicView,workView,dialog);
- if(!preview&&articleStore&&c.sections.find(s=>s.id==='villages').visible){
-  const followLink=()=>{const params=new URLSearchParams(location.hash.slice(1)),id=params.get('thon');if(!root.isConnected||!cards.has(id))return;if(noir)selectVillage(id);openVillage(id,params.get('bai')||'')};
+ if(!preview&&articleStore){
+  const followLink=()=>{const params=new URLSearchParams(location.hash.slice(1)),id=params.get('thon');if(!root.isConnected)return;const topic=params.get('chuyen-muc');const scope=CULTURE_CARDS.find(([key])=>key===topic);if(scope&&c.sections.some(s=>s.id===scope[2]&&s.visible)){tab(false);open(topic,params.get('bai')||'');return}if(!cards.has(id)||!c.sections.some(s=>s.id==='villages'&&s.visible))return;tab(false);if(noir)selectVillage(id);openVillage(id,params.get('bai')||'')};
   queueMicrotask(followLink);window.addEventListener('hashchange',followLink);root._stopVillageArticles=()=>{stopStories();window.removeEventListener('hashchange',followLink)};
  }
  if(preview&&onEditCard)root.addEventListener('click',event=>{const target=event.target.closest('[data-card-id]');if(target){event.preventDefault();event.stopPropagation();onEditCard(target.dataset.cardId)}},true);

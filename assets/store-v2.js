@@ -1,7 +1,7 @@
 import { firebaseConfig } from '../config.js';
 import { sorted, sameApp } from './model.js';
-import { checkArticlePath, validateArticle } from './village-articles-model.js?v=20261224-articles';
-import { validateSite, publicSite } from './cms-model.js?v=20261224-articles';
+import { checkArticlePath, validateArticle } from './village-articles-model.js?v=20261224-topics';
+import { validateSite, publicSite } from './cms-model.js?v=20261224-topics';
 
 const localhost = ['localhost', '127.0.0.1', '[::1]'].includes(
   location.hostname,
@@ -121,7 +121,7 @@ export function getStore() {
   storePromise ??=
     mode === 'demo'
       ? demoStore()
-      : import('./firebase-v2.js?v=20261224-articles').then((module) =>
+      : import('./firebase-v2.js?v=20261224-topics').then((module) =>
           module.connect(firebaseConfig),
         );
   return storePromise;

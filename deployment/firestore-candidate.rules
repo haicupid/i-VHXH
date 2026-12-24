@@ -98,7 +98,7 @@ service cloud.firestore {
     // Add inside match /databases/{database}/documents. Retain all existing rules.
     // Uses the existing canManageIvhxhCms(), nonEmptyText(), optionalText(), safeLink() helpers.
     function validVillage(village) {
-      return village in ['deo-giang','chien-thang','phuong-thong','tan-tien','phuc-hoa','luc-binh','quyet-thang','vi-huong','hoa-son','cao-loc','hong-quan'];
+      return village in ['deo-giang','chien-thang','phuong-thong','tan-tien','phuc-hoa','luc-binh','quyet-thang','vi-huong','hoa-son','cao-loc','hong-quan','day','festival','heritage','people','journey'];
     }
     function validVillageArticleId(article) {
       return article.matches('[a-z0-9][a-z0-9-]{0,63}');

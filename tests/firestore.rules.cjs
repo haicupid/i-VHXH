@@ -69,6 +69,22 @@ const fs=require('node:fs');
  await assertSucceeds(deleteDoc(doc(admin,pubPath)));
  await assertSucceeds(getDoc(doc(admin,draftPath)));
  await assertFails(deleteDoc(doc(admin,draftPath)));
+ for(const scope of ['day','festival','heritage','people','journey']){
+   const d='villageContent/'+scope+'/drafts/bai-thu',p='villageContent/'+scope+'/published/bai-thu';
+   await assertFails(setDoc(doc(editor,d),{...articleDraft,updatedBy:'test-editor'}));
+   await assertFails(setDoc(doc(stranger,d),{...articleDraft,updatedBy:'test-stranger'}));
+   await assertFails(setDoc(doc(unauth,d),articleDraft));
+   await assertFails(setDoc(doc(admin,p),articlePublic));
+   await assertSucceeds(setDoc(doc(admin,d),articleDraft));
+   await assertFails(getDoc(doc(unauth,d)));
+   await assertFails(getDocs(collection(unauth,'villageContent/'+scope+'/drafts')));
+   const b=writeBatch(admin);b.set(doc(admin,d),{...articleDraft,revision:2});b.set(doc(admin,p),articlePublic);await assertSucceeds(b.commit());
+   await assertSucceeds(getDocs(collection(unauth,'villageContent/'+scope+'/published')));
+   await assertFails(deleteDoc(doc(unauth,p)));
+   await assertSucceeds(deleteDoc(doc(admin,p)));
+   await assertSucceeds(getDoc(doc(admin,d)));
+ }
+ console.log('Five topic scopes: admin-only drafts, isolated publication and withdrawal: PASS');
  console.log('Village article rules: draft isolation, publication, path validation, update, withdrawal, existing rules preserved: PASS');
  console.log('Firestore isolation, verified Google admin, drafts, publish, immutable history, and existing app access: PASS');
  } finally {await env.cleanup();}
