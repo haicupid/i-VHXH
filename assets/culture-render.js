@@ -1,5 +1,6 @@
 import {node,icon,route,link} from './ui.js';
-import {cultureImage,VILLAGES,CARD_COPY,VILLAGE_STORY_FIELDS} from './culture-model.js?v=20261224-village-stories';
+import {renderVillageArticles} from './village-articles-render.js?v=20261224-articles';
+import {cultureImage,VILLAGES,CARD_COPY,VILLAGE_STORY_FIELDS} from './culture-model.js?v=20261224-articles';
 const picture=(value,kind)=>{const url=cultureImage(value,kind);if(!url)return null;const img=node('img','c3-image');img.src=url.startsWith('assets/')?route(url):url;img.alt='';img.referrerPolicy='no-referrer';img.loading=kind==='banner'?'eager':'lazy';img.addEventListener('error',()=>img.remove(),{once:true});return img};
 const btn=(label,fn,cls='c3-btn')=>{const b=node('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 const group=(tag,cls,...children)=>{const e=node(tag,cls);e.append(...children);return e};
@@ -28,19 +29,20 @@ function applyCard(card,id,override={},imageValue=''){
  const img=picture(imageValue,'village');if(img){card.classList.add('has-photo');if(override.position)img.style.objectPosition=override.position;card.prepend(img);img.addEventListener('error',()=>card.classList.remove('has-photo'),{once:true})}
  return card;
 }
-export function cultureHome(c,workContent,{preview=false,onEditCard=null,selectedVillage=null}={}){
+export function cultureHome(c,workContent,{preview=false,onEditCard=null,selectedVillage=null,articleStore=null}={}){
  const root=node('section','culture3');applyCultureStyle(root,c);const noir=c.layout==='noir';
  const publicView=node('div','c3-public');const workView=node('div','c3-work');workView.hidden=true;workView.append(heading('Hệ sinh thái công cụ số','Không gian công vụ','Các ứng dụng và nội dung chuyên môn hiện có.'),workContent);
  const tabs=node('nav','c3-tabs');tabs.setAttribute('aria-label','Không gian i-VHXH');
  const cultureTab=btn('Khám phá văn hóa',()=>tab(false),'c3-tab'),workTab=btn('Ứng dụng công vụ',()=>tab(true),'c3-tab');
  const tab=(work)=>{publicView.hidden=work;workView.hidden=!work;cultureTab.setAttribute('aria-pressed',String(!work));workTab.setAttribute('aria-pressed',String(work))};tabs.append(cultureTab,workTab);tab(false);
- const dialog=node('dialog','c3-dialog');const title=node('h2'),copy=node('p'),rows=node('div','c3-detail-rows');dialog.append(btn('Đóng',()=>dialog.close(),'c3-dialog-close'),title,copy,rows,btn('Quay lại',()=>dialog.close()));dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.setAttribute('aria-label','Thông tin văn hóa');
+ let stopVillageArticles;const stopStories=()=>{stopVillageArticles?.();stopVillageArticles=null};root._stopVillageArticles=stopStories;
+ const dialog=node('dialog','c3-dialog');const title=node('h2'),copy=node('p'),rows=node('div','c3-detail-rows');dialog.append(btn('Đóng',()=>dialog.close(),'c3-dialog-close'),title,copy,rows,btn('Quay lại',()=>dialog.close()));dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.setAttribute('aria-label','Thông tin văn hóa');dialog.addEventListener('close',stopStories);
  function detail(t,p,items=[],village=null){
-  dialog.classList.toggle('c3-village-article',Boolean(village));dialog.querySelector('.c3-article-cover')?.remove();dialog.querySelector('.c3-article-kicker')?.remove();
+  stopStories();dialog.classList.toggle('c3-village-article',Boolean(village));dialog.querySelector('.c3-article-cover')?.remove();dialog.querySelector('.c3-article-kicker')?.remove();
   title.textContent=t;copy.textContent=p;rows.replaceChildren();
   if(village){title.before(node('span','c3-article-kicker','Chuyện làng · Phủ Thông'));const img=picture(village.image,'village');if(img){img.loading='eager';img.className='';const cover=group('figure','c3-article-cover',img);copy.before(cover);}}
   for(const [label,desc] of items){const row=node('section','c3-detail-row');row.append(node(village?'h3':'strong','',label),node('p','',desc));rows.append(row)}
-  dialog.showModal();
+  if(!dialog.open)dialog.showModal();
  }
  const overrides=c.cardOverrides||{};
  function open(id){const v=overrides[id]||{};detail(v.title||staticDetails[id][0],v.detail||staticDetails[id][1])}
@@ -59,7 +61,9 @@ export function cultureHome(c,workContent,{preview=false,onEditCard=null,selecte
  let selected=VILLAGES.some(([id])=>id===selectedVillage)?selectedVillage:VILLAGES[0][0];
  const cards=new Map();let term='';
  function villageLead(v){return v.intro||(v.caption&&v.caption!=='Khám phá văn hóa'?v.caption:'Những câu chuyện về vùng đất và con người đang được cập nhật từ tư liệu địa phương.')}
- function openVillage(id){const name=VILLAGES.find(([key])=>key===id)?.[1];if(!name)return;const v=c.villages[id];const sections=VILLAGE_STORY_FIELDS.filter(([key])=>key!=='intro'&&v[key]).map(([key,label])=>[label,v[key]]);detail(name,villageLead(v),sections,v)}
+ function openVillage(id,articleId=''){const name=VILLAGES.find(([key])=>key===id)?.[1];if(!name)return;const v=c.villages[id];const sections=VILLAGE_STORY_FIELDS.filter(([key])=>key!=='intro'&&v[key]).map(([key,label])=>[label,v[key]]);detail(name,villageLead(v),sections,v);
+  if(articleStore&&!preview){stopVillageArticles=renderVillageArticles(rows,articleStore,id,{initialArticle:articleId,onLink:post=>{const url=new URL(location.href);url.search='';url.hash='thon='+encodeURIComponent(id)+'&bai='+encodeURIComponent(post);return url.href}});}
+ }
  function selectVillage(id){
   selected=id;const name=VILLAGES.find(([key])=>key===id)[1],v=c.villages[id],o=overrides[id]||{},display=o.title||name;
   for(const [key,card] of cards)card.setAttribute('aria-pressed',String(key===id));
@@ -83,6 +87,11 @@ export function cultureHome(c,workContent,{preview=false,onEditCard=null,selecte
  }else villageSection.append(vg);
  const stories=node('section','c3-section');stories.append(heading('Văn hóa trong đời sống','Câu chuyện Phủ Thông'));const tiles=node('div','c3-stories');for(const id of ['heritage','people','journey'])tiles.append(feature(id));stories.append(tiles);
  const modules={hero,events,villages:villageSection,stories};for(const s of c.sections)if(s.visible)publicView.append(modules[s.id]);
- root.append(tabs,publicView,workView,dialog);if(preview&&onEditCard)root.addEventListener('click',event=>{const target=event.target.closest('[data-card-id]');if(target){event.preventDefault();event.stopPropagation();onEditCard(target.dataset.cardId)}},true);
+ root.append(tabs,publicView,workView,dialog);
+ if(!preview&&articleStore&&c.sections.find(s=>s.id==='villages').visible){
+  const followLink=()=>{const params=new URLSearchParams(location.hash.slice(1)),id=params.get('thon');if(!root.isConnected||!cards.has(id))return;if(noir)selectVillage(id);openVillage(id,params.get('bai')||'')};
+  queueMicrotask(followLink);window.addEventListener('hashchange',followLink);root._stopVillageArticles=()=>{stopStories();window.removeEventListener('hashchange',followLink)};
+ }
+ if(preview&&onEditCard)root.addEventListener('click',event=>{const target=event.target.closest('[data-card-id]');if(target){event.preventDefault();event.stopPropagation();onEditCard(target.dataset.cardId)}},true);
  return root;
 }

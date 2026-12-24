@@ -192,3 +192,14 @@ body[data-home-loading] > #main{min-height:100svh;display:grid;place-items:cente
 .c3-village-article .c3-detail-row{border:0;border-top:1px solid var(--c3-line);border-radius:0;padding:20px 0 14px;margin:0}
 .c3-village-article .c3-detail-row h3{color:var(--c3-gold);font-size:20px;margin:0 0 9px}
 .c3-village-article .c3-detail-row p{font-size:15px;line-height:1.8;white-space:pre-wrap}
+
+/* Village news: an editorial list and reader, separate from catalog or facility dossiers. */
+.va-public{margin-top:24px;padding-top:20px;border-top:1px solid var(--c3-line)}
+.va-heading{font-size:24px;margin:0 0 14px;color:var(--c3-ink)}
+.va-filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}.va-filters input,.va-filters select{background:var(--c3-card1);color:var(--c3-ink);border:1px solid var(--c3-line);border-radius:8px;min-width:0;padding:10px;max-width:100%}.va-filters input{flex:1}
+.va-list{display:grid;gap:12px}
+.va-post-card{display:flex;align-items:stretch;gap:14px;border:1px solid var(--c3-line);background:var(--c3-card1);color:var(--c3-ink);border-radius:10px;padding:12px;text-align:left;min-width:0}
+.va-post-card:hover{border-color:var(--c3-gold)}.va-post-card .va-article-image{width:124px;max-height:116px;object-fit:cover;border-radius:7px;align-self:stretch}
+.va-card-copy{display:grid;gap:5px;min-width:0}.va-meta{font-size:12px;line-height:1.4;color:var(--c3-gold);font-weight:700}.va-card-copy strong{font-size:18px;line-height:1.3;overflow-wrap:anywhere}.va-card-copy p{margin:0;color:var(--c3-muted);font-size:14px}.va-read-link{font-size:13px;font-weight:700;color:var(--c3-gold)}
+.va-reader{display:grid;gap:14px}.va-reader-actions{display:flex;gap:8px;flex-wrap:wrap}.va-reader-title{font-size:clamp(25px,5vw,36px);font-family:Georgia,serif;line-height:1.16;margin:0;overflow-wrap:anywhere}.va-reader .va-article-image{width:100%;max-height:440px;object-fit:contain;border-radius:10px}.va-summary{font-size:17px;font-weight:650;color:var(--c3-ink)!important}.va-article-body{font-size:16px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}.va-credit{font-size:13px}.va-copy-status{font-size:12px}
+@media(max-width:550px){.va-post-card{gap:10px;padding:10px}.va-post-card .va-article-image{width:86px;max-height:96px}.va-card-copy strong{font-size:16px}.va-filters select{width:100%}}

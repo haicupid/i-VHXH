@@ -20,7 +20,8 @@ import {
   limit,
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import { sorted, sameApp } from './model.js';
-import { validateSite, publicSite } from './cms-model.js?v=20261224-village-stories';
+import { checkArticlePath, validateArticle } from './village-articles-model.js?v=20261224-articles';
+import { validateSite, publicSite } from './cms-model.js?v=20261224-articles';
 
 export function connect(config) {
   const firebase = initializeApp(config);
@@ -55,7 +56,32 @@ export function connect(config) {
   const versionOf = snapshot => snapshot.exists() ? snapshot.data().revision : 0;
   const checkRevision = (snapshot, expected) => {if(versionOf(snapshot) !== expected) throw Error('Có thay đổi từ một phiên khác. Hãy tải lại bản nháp trước khi lưu.');};
 
+  const articleCollection=(village,kind)=>{checkArticlePath(village);return collection(db,'villageContent',village,kind)};
+  const articleRef=(village,kind,id)=>{checkArticlePath(village,id);return doc(articleCollection(village,kind),id)};
+  const watchArticles=(village,kind,update,error)=>onSnapshot(articleCollection(village,kind),{includeMetadataChanges:true},snapshot=>{
+     // Do not expose a stale cached public article after withdrawal.
+     if(kind==='published'&&snapshot.metadata.fromCache)return;
+     update(snapshot.docs.map(d=>({...d.data(),id:d.id})));
+  },error);
+  const articleMutation=(village,id,article,expectedDraft,expectedPublic,action)=>runTransaction(db,async tx=>{
+      const d=articleRef(village,'drafts',id),p=articleRef(village,'published',id);
+      const draft=await tx.get(d),pub=await tx.get(p);
+      checkRevision(draft,expectedDraft);
+      checkRevision(pub,expectedPublic);
+      if(action==='withdraw'){
+        if(!pub.exists())throw Error('Bài viết chưa được công bố.');
+        tx.delete(p);return;
+      }
+      const content=validateArticle(article,{publish:action==='publish'});
+      tx.set(d,{content,revision:expectedDraft+1,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid});
+      if(action==='publish')tx.set(p,{content,revision:expectedPublic+1,updatedAt:serverTimestamp(),publishedAt:pub.exists()?pub.data().publishedAt:serverTimestamp()});
+  });
   return {
+    watchVillageArticles:(village,update,error)=>watchArticles(village,'published',update,error),
+    watchVillageDrafts:(village,update,error)=>watchArticles(village,'drafts',update,error),
+    saveVillageArticle:(village,id,article,d,p)=>articleMutation(village,id,article,d,p,'save'),
+    publishVillageArticle:(village,id,article,d,p)=>articleMutation(village,id,article,d,p,'publish'),
+    withdrawVillageArticle:(village,id,d,p)=>articleMutation(village,id,null,d,p,'withdraw'),
     watchPublic: (update, error) =>
       watch(query(apps, where('published', '==', true)), update, error),
     watchAll: (update, error) => watch(apps, update, error),

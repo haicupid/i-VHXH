@@ -95,5 +95,48 @@ service cloud.firestore {
         && version.matches('[0-9]{10}');
       allow update, delete: if false;
     }
+    // Add inside match /databases/{database}/documents. Retain all existing rules.
+    // Uses the existing canManageIvhxhCms(), nonEmptyText(), optionalText(), safeLink() helpers.
+    function validVillage(village) {
+      return village in ['deo-giang','chien-thang','phuong-thong','tan-tien','phuc-hoa','luc-binh','quyet-thang','vi-huong','hoa-son','cao-loc','hong-quan'];
+    }
+    function validVillageArticleId(article) {
+      return article.matches('[a-z0-9][a-z0-9-]{0,63}');
+    }
+    function articleImage(value) {
+      return value is string && (value in ['assets/img/hero.webp','assets/img/hero-small.webp','assets/img/pagd.webp','assets/img/tcvh.webp','assets/img/tdhvb.webp','assets/img/dsvh.webp'] ||
+        safeLink(value) || (value.size() <= 28000 && value.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}')));
+    }
+    function validArticleContent(content, published) {
+      let fields = ['title','category','summary','body','image','credit'];
+      return content is map && content.keys().hasAll(fields) && content.keys().hasOnly(fields)
+        && nonEmptyText(content.title,150)
+        && content.category in ['Bản sắc & di sản','Lễ hội & sự kiện','Con người & gương sáng','Đời sống cộng đồng','Điểm đến & trải nghiệm','Tin hoạt động']
+        && optionalText(content.summary,400) && optionalText(content.body,16000)
+        && (!published || nonEmptyText(content.body,16000))
+        && articleImage(content.image) && optionalText(content.credit,300);
+    }
+    function validArticleWrite(fields, published) {
+      return request.resource.data.keys().hasAll(fields) && request.resource.data.keys().hasOnly(fields)
+        && request.resource.data.revision is int && request.resource.data.revision == (resource == null ? 1 : resource.data.revision + 1)
+        && request.resource.data.updatedAt == request.time
+        && validArticleContent(request.resource.data.content,published);
+    }
+    match /villageContent/{village}/drafts/{article} {
+      allow get, list: if validVillage(village) && canManageIvhxhCms();
+      allow create, update: if validVillage(village) && validVillageArticleId(article) && canManageIvhxhCms()
+        && validArticleWrite(['content','revision','updatedAt','updatedBy'],false)
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if false;
+    }
+    match /villageContent/{village}/published/{article} {
+      allow get, list: if validVillage(village);
+      allow create, update: if validVillage(village) && validVillageArticleId(article) && canManageIvhxhCms()
+        && validArticleWrite(['content','revision','updatedAt','publishedAt'],true)
+        && request.resource.data.publishedAt == (resource == null ? request.time : resource.data.publishedAt)
+        && getAfter(/databases/$(database)/documents/villageContent/$(village)/drafts/$(article)).data.content == request.resource.data.content;
+      allow delete: if validVillage(village) && validVillageArticleId(article) && canManageIvhxhCms();
+    }
+
   }
 }

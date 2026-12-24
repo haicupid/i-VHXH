@@ -1,5 +1,5 @@
 import { safeUrl } from './model.js';
-import { validateCulture, publicCulture } from './culture-model.js?v=20261224-village-stories';
+import { validateCulture, publicCulture } from './culture-model.js?v=20261224-articles';
 export const CMS_SCHEMA = 2;
 export const BUILTINS = Object.freeze({home:'',apps:'ung-dung/',guide:'huong-dan/',about:'gioi-thieu/'});
 export const PALETTES = ['original','teal','violet','slate','forest'];

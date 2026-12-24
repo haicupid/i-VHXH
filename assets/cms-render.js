@@ -1,8 +1,8 @@
 import { appCard, icon, link, node, route } from './ui.js';
-import { cultureHome, applyCultureStyle } from './culture-render.js?v=20261224-village-stories';
-import {cultureForScheme} from './culture-model.js?v=20261224-village-stories';
+import { cultureHome, applyCultureStyle } from './culture-render.js?v=20261224-articles';
+import {cultureForScheme} from './culture-model.js?v=20261224-articles';
 import { safeUrl, searchApps } from './model.js';
-import { BUILTINS, contentUrl, imageUrl, isBuiltin, validateSite } from './cms-model.js?v=20261224-village-stories';
+import { BUILTINS, contentUrl, imageUrl, isBuiltin, validateSite } from './cms-model.js?v=20261224-articles';
 export const currentPageId = () => document.body.dataset.page==='custom'?new URLSearchParams(location.search).get('id')||'':document.body.dataset.page;
 const imgPath = value => {const v=imageUrl(value);return v?(v.startsWith('assets/')?route(v):v):''};
 const contentPath = value => {const v=contentUrl(value);return v?(v.startsWith('https:')?v:route(v)):''};
@@ -22,7 +22,8 @@ function catalog(b,apps,page,preview){const section=node('section',page==='home'
 function refreshCatalog(grid,apps,failed){grid._apps=apps;grid._failed=failed;const rows=searchApps(apps,grid._input?.value||'');grid.replaceChildren(...rows.map(a=>appCard(a,{showMissing:grid._preview})));grid._status.textContent=failed?'Không thể kết nối danh mục. Vui lòng thử lại.':rows.length?(grid._input?`${rows.length} ứng dụng`:''):grid._input?.value?'Không tìm thấy ứng dụng phù hợp.':'Chưa có ứng dụng công bố.';}
 function refreshGuides(section,apps){const items=apps.filter(a=>safeUrl(a.guideUrl));section.replaceChildren();const title=section.dataset.title;if(title)section.append(node('h2','',title));if(!items.length)section.hidden=true;else{section.hidden=false;const ul=node('ul');for(const a of items){const li=node('li');li.append(safeLink(a.name,safeUrl(a.guideUrl)));ul.append(li)}section.append(ul)}}
 export function updateCatalogs(target,apps,failed=false){for(const grid of target.querySelectorAll('[data-cms-catalog]'))refreshCatalog(grid,apps,failed);for(const section of target.querySelectorAll('[data-cms-guides]'))refreshGuides(section,apps);}
-export function renderPage(site,id,target,apps=[],{preview=false}={}){
+export function renderPage(site,id,target,apps=[],{preview=false,articleStore=null}={}){
+ target.querySelector('.culture3')?._stopVillageArticles?.();
  target._cultureThemeCleanup?.();target._cultureThemeCleanup=null;
  const page=site.pages.find(p=>p.id===id&&(preview||p.visible));target.replaceChildren();target.className=id==='home'?'home-main':'wrap page-content';if(!page){target.append(node('h1','cms-hidden-page','Trang chưa được công bố'),safeLink('Về trang chủ',route(''),'button'));return}
  const culture=id==='home'&&site.design.culture3?.enabled?site.design.culture3:null;const renderTarget=culture?node('div','c3-legacy'):target;
@@ -32,7 +33,7 @@ export function renderPage(site,id,target,apps=[],{preview=false}={}){
   renderTarget.append(section);
  }
  if(culture){
-  const hub=cultureHome(culture,renderTarget,{preview});target.append(hub);
+  const hub=cultureHome(culture,renderTarget,{preview,articleStore});target.append(hub);
   if(!preview){
    const selector=document.querySelector('#theme'),system=window.matchMedia('(prefers-color-scheme: light)');
    // A new published appearance takes priority over a stale v2/local theme.
@@ -61,7 +62,7 @@ export async function setupPublicCMS(store,{onHomeReady,onHomeEmpty,onHomeError}
   }
   let site;try{site=validateSite(record.config)}catch{if(!active)onHomeError?.();return}
   if(!active){active=true;document.documentElement.dataset.cmsActive="true";document.dispatchEvent(new Event("ivhxh-cms-active"));}
-  applyShell(site);renderPage(site,page,target,apps);onHomeReady?.();
+  applyShell(site);renderPage(site,page,target,apps,{articleStore:store});onHomeReady?.();
   if(!stopApps){stopApps=store.watchPublic(next=>{apps=next;failed=false;updateCatalogs(target,apps)},()=>{failed=true;updateCatalogs(target,apps,failed)})}else updateCatalogs(target,apps,failed);
  },()=>{
   if(isCustom&&!active)target.replaceChildren(node('h1','cms-hidden-page','Chưa thể tải trang nội dung'),safeLink('Về trang chủ',route(''),'button'));

@@ -1,6 +1,7 @@
 import { firebaseConfig } from '../config.js';
 import { sorted, sameApp } from './model.js';
-import { validateSite, publicSite } from './cms-model.js?v=20261224-village-stories';
+import { checkArticlePath, validateArticle } from './village-articles-model.js?v=20261224-articles';
+import { validateSite, publicSite } from './cms-model.js?v=20261224-articles';
 
 const localhost = ['localhost', '127.0.0.1', '[::1]'].includes(
   location.hostname,
@@ -33,6 +34,21 @@ async function demoStore() {
   const watchCms = (key,cb) => {const entry=[key,cb];cmsSubscriptions.add(entry);cb(readCms()[key]);return ()=>cmsSubscriptions.delete(entry)};
   window.addEventListener('storage',e=>{if(e.key===cmsKey||e.key===null)notifyCms()});
 
+  const articleKey='ivhxh.preview.village-articles.v1',articleSubs=new Set();
+  function readArticles(){try{return JSON.parse(localStorage.getItem(articleKey))||{}}catch{return {}}}
+  const articleRows=(v,kind)=>Object.entries(readArticles()[v]?.[kind]||{}).map(([id,row])=>({...row,id}));
+  const notifyArticles=()=>{for(const [v,kind,cb] of articleSubs)cb(articleRows(v,kind))};
+  const watchArticles=(v,kind,cb)=>{checkArticlePath(v);const entry=[v,kind,cb];articleSubs.add(entry);cb(articleRows(v,kind));return ()=>articleSubs.delete(entry)};
+  window.addEventListener('storage',e=>{if(e.key===articleKey||e.key===null)notifyArticles()});
+  async function mutateArticle(v,id,article,expectedDraft,expectedPublic,action){
+    checkArticlePath(v,id);const state=readArticles(),group=state[v]??={drafts:{},published:{}},drafts=group.drafts,published=group.published;
+    const d=drafts[id],p=published[id];if((d?.revision||0)!==expectedDraft||(p?.revision||0)!==expectedPublic)throw Error('Bài viết đã thay đổi. Hãy tải lại.');
+    const now=Date.now();
+    if(action==='withdraw'){if(!p)throw Error('Bài chưa công bố.');delete published[id]}
+    else {const content=validateArticle(article,{publish:action==='publish'});drafts[id]={content,revision:expectedDraft+1,updatedAt:now};if(action==='publish')published[id]={content,revision:expectedPublic+1,publishedAt:p?.publishedAt||now,updatedAt:now}}
+    localStorage.setItem(articleKey,JSON.stringify(state));notifyArticles();
+  }
+
   const subscriptions = new Set();
   function notify() {
     for (const callback of subscriptions) callback(sorted(apps));
@@ -53,6 +69,11 @@ async function demoStore() {
     return () => subscriptions.delete(callback);
   }
   return {
+    watchVillageArticles:(v,cb)=>watchArticles(v,'published',cb),
+    watchVillageDrafts:(v,cb)=>watchArticles(v,'drafts',cb),
+    saveVillageArticle:(v,id,a,d,p)=>mutateArticle(v,id,a,d,p,'save'),
+    publishVillageArticle:(v,id,a,d,p)=>mutateArticle(v,id,a,d,p,'publish'),
+    withdrawVillageArticle:(v,id,d,p)=>mutateArticle(v,id,null,d,p,'withdraw'),
     watchPublic: (callback) =>
       watch((list) => callback(list.filter((app) => app.published))),
     watchAll: watch,
@@ -100,7 +121,7 @@ export function getStore() {
   storePromise ??=
     mode === 'demo'
       ? demoStore()
-      : import('./firebase-v2.js?v=20261224-village-stories').then((module) =>
+      : import('./firebase-v2.js?v=20261224-articles').then((module) =>
           module.connect(firebaseConfig),
         );
   return storePromise;

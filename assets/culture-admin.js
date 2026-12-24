@@ -1,6 +1,6 @@
 import {node,route} from './ui.js';
-import {defaultCulture,validateCulture,applyNoirPreset,restorePreviousAppearance,noirColors,compressCultureImage,cultureImage,LOOKS,COLOR_LABELS,darkColors,lightColors,VILLAGES,VILLAGE_STORY_FIELDS,CULTURE_SECTIONS,CULTURE_CARDS,CARD_COPY,CARD_COLOR_FIELDS,CARD_STYLE_FIELDS,CARD_CHOICE_FIELDS} from './culture-model.js?v=20261224-village-stories';
-import {cultureHome} from './culture-render.js?v=20261224-village-stories';
+import {defaultCulture,validateCulture,applyNoirPreset,restorePreviousAppearance,noirColors,compressCultureImage,cultureImage,LOOKS,COLOR_LABELS,darkColors,lightColors,VILLAGES,VILLAGE_STORY_FIELDS,CULTURE_SECTIONS,CULTURE_CARDS,CARD_COPY,CARD_COLOR_FIELDS,CARD_STYLE_FIELDS,CARD_CHOICE_FIELDS} from './culture-model.js?v=20261224-articles';
+import {cultureHome} from './culture-render.js?v=20261224-articles';
 const button=(label,action,cls='button')=>{const b=node('button',cls,label);b.type='button';b.addEventListener('click',action);return b};
 const group=(tag,cls,...items)=>{const x=node(tag,cls);x.append(...items);return x};
 export function renderCultureAdmin(content,draft,{touch,mark,rerender}){
