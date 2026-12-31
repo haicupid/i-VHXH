@@ -7,8 +7,8 @@ import {
   validateApp,
 } from './model.js';
 import { getStore, mode } from './store-v2.js?v=20261231-atlas';
-import { appCard, node } from './ui.js';
-import { setupCmsAdmin } from './cms-admin.js?v=20261231-atlas';
+import { appCard, node } from './ui.js?v=20270101-atlas2';
+import { setupCmsAdmin } from './cms-admin.js?v=20270101-atlas2';
 
 const byId = (id) => document.getElementById(id);
 const iconLabels = [

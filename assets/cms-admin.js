@@ -1,8 +1,8 @@
 import { BLOCK_TYPES, defaultSite, validateSite, copy, uid, newBlock, isBuiltin, imageUrl, downloadJson } from './cms-model.js?v=20261231-atlas';
-import { node, route } from './ui.js';
-import { applyDesign, renderPreview } from './cms-render.js?v=20261231-atlas';
+import { node, route } from './ui.js?v=20270101-atlas2';
+import { applyDesign, renderPreview } from './cms-render.js?v=20270101-atlas2';
 import { createVillageArticleAdmin } from './village-articles-admin.js?v=20261231-atlas';
-import { renderCultureAdmin } from './culture-admin.js?v=20261231-atlas';
+import { renderCultureAdmin } from './culture-admin.js?v=20270101-atlas2';
 const $=id=>document.getElementById(id);
 const button=(label,fn,variant='')=>{const b=node('button',`button ${variant}`,label);b.type='button';b.addEventListener('click',fn);return b;};
 const options=(pairs,current)=>{const select=node('select');for(const [value,label] of pairs){const o=node('option','',label);o.value=value;select.append(o)}select.value=current;return select;};

@@ -1,6 +1,6 @@
-import {node,route} from './ui.js';
+import {node,route} from './ui.js?v=20270101-atlas2';
 import {defaultCulture,validateCulture,applyNoirPreset,applyAtlasPreset,restorePreviousAppearance,noirColors,atlasLightColors,atlasDarkColors,compressCultureImage,cultureImage,LOOKS,COLOR_LABELS,darkColors,lightColors,VILLAGES,VILLAGE_STORY_FIELDS,CULTURE_SECTIONS,CULTURE_CARDS,CARD_COPY,CARD_COLOR_FIELDS,CARD_STYLE_FIELDS,CARD_CHOICE_FIELDS} from './culture-model.js?v=20261231-atlas';
-import {cultureHome} from './culture-render.js?v=20261231-atlas';
+import {cultureHome} from './culture-render.js?v=20270101-atlas2';
 const button=(label,action,cls='button')=>{const b=node('button',cls,label);b.type='button';b.addEventListener('click',action);return b};
 const group=(tag,cls,...items)=>{const x=node(tag,cls);x.append(...items);return x};
 export function renderCultureAdmin(content,draft,{touch,mark,rerender}){
