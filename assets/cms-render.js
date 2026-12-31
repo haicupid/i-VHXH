@@ -1,15 +1,15 @@
 import { appCard, icon, link, node, route } from './ui.js';
-import { cultureHome, applyCultureStyle } from './culture-render.js?v=20261224-topics';
-import {cultureForScheme} from './culture-model.js?v=20261224-topics';
+import { cultureHome, applyCultureStyle } from './culture-render.js?v=20261231-atlas';
+import {cultureForScheme} from './culture-model.js?v=20261231-atlas';
 import { safeUrl, searchApps } from './model.js';
-import { BUILTINS, contentUrl, imageUrl, isBuiltin, validateSite } from './cms-model.js?v=20261224-topics';
+import { BUILTINS, contentUrl, imageUrl, isBuiltin, validateSite } from './cms-model.js?v=20261231-atlas';
 export const currentPageId = () => document.body.dataset.page==='custom'?new URLSearchParams(location.search).get('id')||'':document.body.dataset.page;
 const imgPath = value => {const v=imageUrl(value);return v?(v.startsWith('assets/')?route(v):v):''};
 const contentPath = value => {const v=contentUrl(value);return v?(v.startsWith('https:')?v:route(v)):''};
 export const pagePath = id => isBuiltin(id)?route(BUILTINS[id]):route('trang/?id='+encodeURIComponent(id));
 function safeLink(label,target,classes,symbol){const a=link(label,target,classes,symbol);if(target.startsWith('https:')&&new URL(target).origin!==location.origin){a.rel='noopener noreferrer';a.target='_blank'}return a;}
 function picture(value,alt=''){const url=imgPath(value);if(!url)return null;const image=node('img');image.src=url;image.alt=alt;image.loading='lazy';image.referrerPolicy='no-referrer';image.addEventListener('error',()=>image.remove(),{once:true});return image;}
-export function applyDesign(site,scope=document.documentElement){const d=site.design;Object.assign(scope.dataset,{sitePalette:d.palette,siteFont:d.font,siteColumns:d.columns,siteCard:d.cardSize,siteRadius:d.radius,siteWidth:d.width});}
+export function applyDesign(site,scope=document.documentElement){const d=site.design;Object.assign(scope.dataset,{sitePalette:d.palette,siteFont:d.font,siteColumns:d.columns,siteCard:d.cardSize,siteRadius:d.radius,siteWidth:d.width});if(d.culture3?.enabled&&d.culture3.layout==='atlas')scope.dataset.sitePortal='atlas';else delete scope.dataset.sitePortal;}
 export function applyShell(site,{header=document.querySelector('.site-header'),footer=document.querySelector('.site-footer'),current=currentPageId(),preview=false}={}){
  const brand=header?.querySelector('.brand'); if(brand){const label=brand.querySelector('span:last-child');if(label)label.textContent=site.brand.name;else brand.append(node('span','',site.brand.name));const old=brand.querySelector('.cms-brand-image');old?.remove();const mark=brand.querySelector('.brand-mark');if(mark)mark.hidden=Boolean(site.brand.logo);const image=picture(site.brand.logo,'');if(image){image.className='cms-brand-image';brand.prepend(image);image.addEventListener('error',()=>{if(mark)mark.hidden=false});}}
  const caption=header?.querySelector('.brand-caption');if(caption){caption.textContent=site.brand.caption;caption.hidden=!site.brand.caption;}
@@ -42,7 +42,7 @@ export function renderPage(site,id,target,apps=[],{preview=false,articleStore=nu
    const key='ivhxh.culture3.theme';let preference=culture.scheme;
    try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved?.fingerprint===fingerprint&&['dark','light','system'].includes(saved.scheme))preference=saved.scheme}catch{}
    document.documentElement.dataset.theme=preference;if(selector)selector.value=preference;
-   const shell=document.documentElement;const sync=()=>{const raw=shell.dataset.theme;const scheme=raw==='system'?(system.matches?'light':'dark'):raw==='light'?'light':'dark',skin=cultureForScheme(culture,scheme);applyCultureStyle(hub,skin);if(culture.layout==='noir'){shell.dataset.cultureShell='noir';shell.style.setProperty('--c3-shell-bg',skin.colors.bg);shell.style.setProperty('--c3-shell-surface',skin.colors.card2);shell.style.setProperty('--c3-shell-ink',scheme==='light'?'#19364a':'#eff4f7');shell.style.setProperty('--c3-shell-button',skin.colors.button);shell.style.setProperty('--c3-shell-button-text',skin.colors.buttonText)}};
+   const shell=document.documentElement;const sync=()=>{const raw=shell.dataset.theme;const scheme=raw==='system'?(system.matches?'light':'dark'):raw==='light'?'light':'dark',skin=cultureForScheme(culture,scheme);applyCultureStyle(hub,skin);if(culture.layout==='noir'||culture.layout==='atlas'){shell.dataset.cultureShell=culture.layout;shell.style.setProperty('--c3-shell-bg',skin.colors.bg);shell.style.setProperty('--c3-shell-surface',skin.colors.card2);shell.style.setProperty('--c3-shell-ink',culture.layout==='atlas'?(scheme==='light'?'#233d34':'#f1f2e7'):(scheme==='light'?'#19364a':'#eff4f7'));shell.style.setProperty('--c3-shell-button',skin.colors.button);shell.style.setProperty('--c3-shell-button-text',skin.colors.buttonText)}};
    const choose=()=>{try{localStorage.setItem(key,JSON.stringify({fingerprint,scheme:selector.value}))}catch{}sync()};
    selector?.addEventListener('change',choose);system.addEventListener('change',sync);target._cultureThemeCleanup=()=>{selector?.removeEventListener('change',choose);system.removeEventListener('change',sync);delete shell.dataset.cultureShell;for(const property of ['bg','surface','ink','button','button-text'])shell.style.removeProperty('--c3-shell-'+property)};sync();
   }

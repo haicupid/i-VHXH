@@ -1,6 +1,6 @@
 import {node,route} from './ui.js';
-import {ARTICLE_CATEGORIES,articleDate,sortArticles} from './village-articles-model.js?v=20261224-topics';
-import {cultureImage} from './culture-model.js?v=20261224-topics';
+import {ARTICLE_CATEGORIES,articleDate,sortArticles} from './village-articles-model.js?v=20261231-atlas';
+import {cultureImage} from './culture-model.js?v=20261231-atlas';
 const group=(tag,cls,...children)=>{const n=node(tag,cls);n.append(...children);return n};
 const button=(label,fn,cls='c3-btn secondary')=>{const b=node('button',cls,label);b.type='button';b.onclick=fn;return b};
 const normalize=value=>String(value??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/đ/gi,'d').toLowerCase();

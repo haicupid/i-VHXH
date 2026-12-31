@@ -1,6 +1,6 @@
 import {node,icon,route,link} from './ui.js';
-import {renderVillageArticles} from './village-articles-render.js?v=20261224-topics';
-import {cultureImage,VILLAGES,CULTURE_CARDS,CARD_COPY,VILLAGE_STORY_FIELDS} from './culture-model.js?v=20261224-topics';
+import {renderVillageArticles} from './village-articles-render.js?v=20261231-atlas';
+import {cultureImage,VILLAGES,CULTURE_CARDS,CARD_COPY,VILLAGE_STORY_FIELDS} from './culture-model.js?v=20261231-atlas';
 const picture=(value,kind)=>{const url=cultureImage(value,kind);if(!url)return null;const img=node('img','c3-image');img.src=url.startsWith('assets/')?route(url):url;img.alt='';img.referrerPolicy='no-referrer';img.loading=kind==='banner'?'eager':'lazy';img.addEventListener('error',()=>img.remove(),{once:true});return img};
 const btn=(label,fn,cls='c3-btn')=>{const b=node('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 const group=(tag,cls,...children)=>{const e=node(tag,cls);e.append(...children);return e};
@@ -30,11 +30,11 @@ function applyCard(card,id,override={},imageValue=''){
  return card;
 }
 export function cultureHome(c,workContent,{preview=false,onEditCard=null,selectedVillage=null,articleStore=null}={}){
- const root=node('section','culture3');applyCultureStyle(root,c);const noir=c.layout==='noir';
+ const root=node('section','culture3');applyCultureStyle(root,c);const atlas=c.layout==='atlas',noir=c.layout==='noir'||atlas;
  const publicView=node('div','c3-public');const workView=node('div','c3-work');workView.hidden=true;workView.append(heading('Hệ sinh thái công cụ số','Không gian công vụ','Các ứng dụng và nội dung chuyên môn hiện có.'),workContent);
  const tabs=node('nav','c3-tabs');tabs.setAttribute('aria-label','Không gian i-VHXH');
  const cultureTab=btn('Khám phá văn hóa',()=>tab(false),'c3-tab'),workTab=btn('Ứng dụng công vụ',()=>tab(true),'c3-tab');
- const tab=(work)=>{publicView.hidden=work;workView.hidden=!work;cultureTab.setAttribute('aria-pressed',String(!work));workTab.setAttribute('aria-pressed',String(work))};tabs.append(cultureTab,workTab);tab(false);
+ const tab=(work)=>{publicView.hidden=work;workView.hidden=!work;cultureTab.setAttribute('aria-pressed',String(!work));workTab.setAttribute('aria-pressed',String(work))};tabs.append(cultureTab,workTab);if(atlas){cultureTab.prepend(icon('heritage',19));workTab.prepend(icon('grid',19));}tab(false);
  let stopVillageArticles;const stopStories=()=>{stopVillageArticles?.();stopVillageArticles=null};root._stopVillageArticles=stopStories;
  const dialog=node('dialog','c3-dialog');const title=node('h2'),copy=node('p'),rows=node('div','c3-detail-rows');dialog.append(btn('Đóng',()=>dialog.close(),'c3-dialog-close'),title,copy,rows,btn('Quay lại',()=>dialog.close()));dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.setAttribute('aria-label','Thông tin văn hóa');dialog.addEventListener('close',stopStories);
  function detail(t,p,items=[],village=null){
@@ -52,11 +52,11 @@ export function cultureHome(c,workContent,{preview=false,onEditCard=null,selecte
   const card=date?group('article','c3-tile c3-event',group('div','c3-date',node('strong','','24'),node('small','','THÁNG 11')),body):group('article','c3-tile',body);
   return applyCard(card,id,overrides[id],v.image||'');
  }
- const hero=node('section','c3-hero');const hp=picture(c.hero.image,'banner');if(hp){hp.style.objectPosition=c.hero.position;hero.append(hp)}const heroBody=node('div','c3-hero-body');const h=node('h1');h.append(document.createTextNode(c.hero.title),node('br'),node('span','',c.hero.subtitle));heroBody.append(node('span','c3-eyebrow','Không gian văn hóa số · Phủ Thông'),h,node('p','',c.hero.description));const ctas=node('div','c3-buttons');if(c.sections.find(x=>x.id==='villages').visible)ctas.append(btn('Khám phá 11 thôn',()=>root.querySelector('.c3-villages')?.scrollIntoView({block:'start',behavior:'smooth'})));ctas.append(btn('Hành trình văn hóa số',()=>open('journey'),'c3-btn secondary'));heroBody.append(ctas);hero.append(heroBody);if(noir&&c.sections.find(x=>x.id==='villages').visible)hero.append(group('div','c3-noir-stamp',node('strong','','11'),node('small','','thôn · một cộng đồng')));
+ const hero=node('section','c3-hero');const hp=picture(c.hero.image,'banner');if(hp){hp.style.objectPosition=c.hero.position;hero.append(hp)}const heroBody=node('div','c3-hero-body');const h=node('h1');h.append(document.createTextNode(c.hero.title),node('br'),node('span','',atlas?c.hero.subtitle.replace(/\s+[-–—]\s+/g,'\n'):c.hero.subtitle));heroBody.append(node('span','c3-eyebrow','Không gian văn hóa số · Phủ Thông'),h,node('p','',c.hero.description));const ctas=node('div','c3-buttons');if(c.sections.find(x=>x.id==='villages').visible)ctas.append(btn('Khám phá 11 thôn',()=>root.querySelector('.c3-villages')?.scrollIntoView({block:'start',behavior:'smooth'})));ctas.append(btn('Hành trình văn hóa số',()=>open('journey'),'c3-btn secondary'));if(atlas)ctas.append(btn('Ứng dụng công vụ',()=>{tab(true);root.scrollIntoView({block:'start',behavior:'smooth'})},'c3-btn c3-hero-work'));heroBody.append(ctas);hero.append(heroBody);if(noir&&c.sections.find(x=>x.id==='villages').visible)hero.append(group('div','c3-noir-stamp',node('strong','','11'),node('small','','thôn · một cộng đồng')));
  const events=node('section','c3-section c3-events');events.append(heading('Sự kiện trọng tâm','Sắc màu văn hóa 2027'));events.append(group('div','c3-features',feature('day',true),feature('festival')));
  const villageSection=node('section','c3-section c3-villages');
  const villageHeading=heading('Khám phá địa phương','Mỗi thôn, một bản sắc','Chọn một thôn để lắng nghe câu chuyện về vùng đất và con người.',noir?null:'11 thôn');villageSection.append(villageHeading);
- const vg=node('div','c3-village-grid'),villagePanel=node('div','c3-noir-profile-panel');
+ const vg=node('div','c3-village-grid'),villagePanel=node('div','c3-noir-profile-panel');if(atlas)villagePanel.setAttribute('aria-live','polite');
  const normalize=v=>String(v).normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/đ/gi,'d').toLowerCase();
  let selected=VILLAGES.some(([id])=>id===selectedVillage)?selectedVillage:VILLAGES[0][0];
  const cards=new Map();let term='';
@@ -75,7 +75,7 @@ export function cultureHome(c,workContent,{preview=false,onEditCard=null,selecte
  }
  for(const [id,name] of VILLAGES){
   const v=c.villages[id],o=overrides[id]||{};
-  const card=btn('',()=>noir?selectVillage(id):openVillage(id),'c3-village');applyCard(card,id,o,v.image);const mark=node('span','c3-village-icon');mark.append(icon('home',24));const arrow=node('span','c3-village-arrow');arrow.append(icon('arrow',18));
+  const card=btn('',()=>{if(noir){selectVillage(id);if(atlas&&!preview&&root.clientWidth<=930)villagePanel.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}else openVillage(id)},'c3-village');applyCard(card,id,o,v.image);const mark=node('span','c3-village-icon');if(atlas){mark.append(node('span','c3-village-number',String(VILLAGES.findIndex(([key])=>key===id)+1).padStart(2,'0')));mark.setAttribute('aria-hidden','true')}else mark.append(icon('home',24));const arrow=node('span','c3-village-arrow');arrow.append(icon('arrow',18));
   const caption=noir?(v.caption==='Khám phá văn hóa'?'':v.caption):(v.caption||'Khám phá văn hóa');
   card.append(mark,group('span','c3-village-copy',node('strong','',o.title||name),...(caption?[node('small','',caption)]:[])),arrow);cards.set(id,card);vg.append(card)
  }
@@ -83,11 +83,11 @@ export function cultureHome(c,workContent,{preview=false,onEditCard=null,selecte
   const search=group('label','c3-noir-search',icon('search',19));const input=node('input');input.type='search';input.placeholder='Tìm tên thôn';input.setAttribute('aria-label','Tìm tên thôn');search.append(input);villageHeading.append(search);
   const empty=node('p','status c3-noir-empty','Không tìm thấy thôn phù hợp.');empty.hidden=true;
   input.addEventListener('input',()=>{term=normalize(input.value);const matches=[];for(const [id,name] of VILLAGES){const card=cards.get(id),show=normalize(name+' '+(overrides[id]?.title||'')).includes(term);card.hidden=!show;if(show)matches.push(id)}empty.hidden=matches.length>0;villagePanel.hidden=!matches.length;if(matches.length&&!matches.includes(selected))selectVillage(matches[0])});
-  const list=group('div','c3-noir-index',vg,empty);villageSection.append(group('div','c3-noir-directory',list,villagePanel));selectVillage(selected);
+  const list=group('div','c3-noir-index',...(atlas?[group('div','c3-atlas-index-head',node('strong','','Danh mục 11 thôn'),node('span','','Chọn để khám phá'))]:[]),vg,empty);villageSection.append(group('div','c3-noir-directory',list,villagePanel));selectVillage(selected);
  }else villageSection.append(vg);
  const stories=node('section','c3-section');stories.append(heading('Văn hóa trong đời sống','Câu chuyện Phủ Thông'));const tiles=node('div','c3-stories');for(const id of ['heritage','people','journey'])tiles.append(feature(id));stories.append(tiles);
  const modules={hero,events,villages:villageSection,stories};for(const s of c.sections)if(s.visible)publicView.append(modules[s.id]);
- root.append(tabs,publicView,workView,dialog);
+ if(atlas){const sectionNav=node('div','c3-atlas-topline');sectionNav.append(tabs,node('span','c3-atlas-place','PHỦ THÔNG · THÁI NGUYÊN'));root.append(sectionNav,publicView,workView,dialog)}else root.append(tabs,publicView,workView,dialog);
  if(!preview&&articleStore){
   const followLink=()=>{const params=new URLSearchParams(location.hash.slice(1)),id=params.get('thon');if(!root.isConnected)return;const topic=params.get('chuyen-muc');const scope=CULTURE_CARDS.find(([key])=>key===topic);if(scope&&c.sections.some(s=>s.id===scope[2]&&s.visible)){tab(false);open(topic,params.get('bai')||'');return}if(!cards.has(id)||!c.sections.some(s=>s.id==='villages'&&s.visible))return;tab(false);if(noir)selectVillage(id);openVillage(id,params.get('bai')||'')};
   queueMicrotask(followLink);window.addEventListener('hashchange',followLink);root._stopVillageArticles=()=>{stopStories();window.removeEventListener('hashchange',followLink)};

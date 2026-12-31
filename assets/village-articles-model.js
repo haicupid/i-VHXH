@@ -1,4 +1,4 @@
-import { VILLAGES, CULTURE_CARDS, cultureImage } from './culture-model.js?v=20261224-topics';
+import { VILLAGES, CULTURE_CARDS, cultureImage } from './culture-model.js?v=20261231-atlas';
 export const ARTICLE_CATEGORIES=['Bản sắc & di sản','Lễ hội & sự kiện','Con người & gương sáng','Đời sống cộng đồng','Điểm đến & trải nghiệm','Tin hoạt động'];
 export const ARTICLE_ID=/^[a-z0-9][a-z0-9-]{0,63}$/;
 export function checkArticlePath(village,id){

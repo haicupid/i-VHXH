@@ -28,6 +28,9 @@ export const CULTURE_SECTIONS=Object.freeze([['hero','Banner'],['events','Sự k
 export const darkColors={bg:'#081b2d',card1:'#1d3d50',card2:'#10263a',title:'#f4f8fc',subtitle:'#b4eaff',village:'#f4f8fc',gold:'#f4c675',button:'#d2eaf1',buttonText:'#0a2638',event:'#b64246',heroBg:'#081a2e',heroText:'#dceaf1',heroAccent:'#ffe2a2',photoTint:'#081926',photoText:'#ffffff'};
 export const lightColors={bg:'#eaf2f8',card1:'#ffffff',card2:'#e1edf5',title:'#f8fbff',subtitle:'#d0f3ff',village:'#18384b',gold:'#91601e',button:'#174d69',buttonText:'#ffffff',event:'#ba494a',heroBg:'#081a2e',heroText:'#dceaf1',heroAccent:'#ffe2a2',photoTint:'#081926',photoText:'#ffffff'};
 export const noirColors={...darkColors,bg:'#0c1b29',card1:'#223a49',card2:'#152c3d',title:'#ffffff',subtitle:'#eec792',village:'#eff4f7',gold:'#e7b47c',button:'#d8ac72',buttonText:'#142331',event:'#a23c49',heroBg:'#071823',heroText:'#d4e2e8',heroAccent:'#e7b47c',photoTint:'#081c2b',photoText:'#ffffff'};
+export const atlasLightColors={...lightColors,bg:'#f8f6f0',card1:'#ffffff',card2:'#eeeee4',village:'#233d34',gold:'#806129',button:'#185d48',buttonText:'#ffffff',event:'#a36032',heroBg:'#153f32',heroText:'#e8eee4',heroAccent:'#f1d1a1',title:'#ffffff',subtitle:'#f6e7c9',photoTint:'#143f33',photoText:'#ffffff'};
+export const atlasDarkColors={...noirColors,bg:'#102721',card1:'#1e3a30',card2:'#162f27',village:'#f1f2e7',gold:'#e7bd7f',button:'#e5bf84',buttonText:'#16392d',event:'#9b5938',heroBg:'#123d30',heroText:'#e2ece5',heroAccent:'#f0cf9d',title:'#ffffff',subtitle:'#f8e8c8',photoTint:'#12392d',photoText:'#ffffff'};
+export function applyAtlasPreset(c){if(c.layout==='classic')c.previousAppearance=captureAppearance(c);Object.assign(c,{layout:'atlas',scheme:'light',surface:'solid',opacity:90,blur:0,shine:12,radius:18,columns:3,font:'inter',colors:{...atlasLightColors}});return c}
 export const appearanceKeys=['scheme','surface','opacity','blur','shine','radius','columns','font','colors'];
 export function captureAppearance(c){return Object.fromEntries(appearanceKeys.map(k=>[k,k==='colors'?{...c.colors}:c[k]]))}
 export function applyNoirPreset(c){if(c.layout==='classic')c.previousAppearance=captureAppearance(c);Object.assign(c,{layout:'noir',scheme:'dark',surface:'glass',opacity:82,blur:14,shine:40,radius:14,columns:2,colors:{...noirColors}});return c}
@@ -70,7 +73,7 @@ export function validateCulture(raw){
  const d=defaultCulture(); if(raw===undefined)return d;if(!raw||typeof raw!=='object'||typeof raw.enabled!=='boolean')fail('Cấu hình không gian văn hóa không hợp lệ.');
  const appearance=validateAppearance(raw,d.colors);
  const legacy=raw.layout===undefined;
- const layout=legacy?'classic':choice(raw.layout,['classic','noir'],'Bố cục');
+ const layout=legacy?'classic':choice(raw.layout,['classic','noir','atlas'],'Bố cục');
  const h=raw.hero;if(!h||typeof h!=='object')fail('Banner không hợp lệ.');
  const sections=raw.sections;if(!Array.isArray(sections)||sections.length!==4||new Set(sections.map(x=>x?.id)).size!==4||sections.some(x=>!CULTURE_SECTIONS.some(([id])=>id===x?.id)||typeof x.visible!=='boolean'))fail('Bố cục khối không hợp lệ.');
  if(!sections.find(x=>x.id==='hero').visible)fail('Banner phải hiển thị.');
@@ -83,7 +86,7 @@ export function validateCulture(raw){
 // Visitor light/dark choice changes default palette values only, never custom colors.
 export function cultureForScheme(c,scheme){
  if(scheme===c.scheme)return c;
- const from=c.scheme==='light'?lightColors:(c.layout==='noir'?noirColors:darkColors),to=scheme==='light'?lightColors:(c.layout==='noir'?noirColors:darkColors);
+ const defaults=c.layout==='atlas'?{light:atlasLightColors,dark:atlasDarkColors}:{light:lightColors,dark:c.layout==='noir'?noirColors:darkColors};const from=defaults[c.scheme],to=defaults[scheme];
  return {...c,scheme,colors:Object.fromEntries(Object.entries(c.colors).map(([k,v])=>[k,v.toLowerCase()===from[k]?.toLowerCase()?to[k]:v]))};
 }
 export function publicCulture(raw){const c=validateCulture(raw);if(!c.enabled)return undefined;
