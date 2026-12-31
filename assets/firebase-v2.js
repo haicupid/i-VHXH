@@ -20,8 +20,8 @@ import {
   limit,
 } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import { sorted, sameApp } from './model.js';
-import { checkArticlePath, validateArticle } from './village-articles-model.js?v=20261224-topics';
-import { validateSite, publicSite } from './cms-model.js?v=20261224-topics';
+import { checkArticlePath, validateArticle } from './village-articles-model.js?v=20261231-atlas';
+import { validateSite, publicSite } from './cms-model.js?v=20261231-atlas';
 
 export function connect(config) {
   const firebase = initializeApp(config);

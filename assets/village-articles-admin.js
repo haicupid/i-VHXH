@@ -1,6 +1,6 @@
 import { node, route } from './ui.js';
-import { VILLAGES, CULTURE_CARDS, compressCultureImage } from './culture-model.js?v=20261224-topics';
-import { ARTICLE_CATEGORIES, emptyArticle, validateArticle, articleDate, sortArticles } from './village-articles-model.js?v=20261224-topics';
+import { VILLAGES, CULTURE_CARDS, compressCultureImage } from './culture-model.js?v=20261231-atlas';
+import { ARTICLE_CATEGORIES, emptyArticle, validateArticle, articleDate, sortArticles } from './village-articles-model.js?v=20261231-atlas';
 const button=(label,fn,cls='button')=>{const b=node('button',cls,label);b.type='button';b.onclick=fn;return b};
 const select=(pairs,value)=>{const s=node('select');for(const [key,label] of pairs){const o=node('option','',label);o.value=key;s.append(o)}s.value=value;return s};
 const wrap=(label,control)=>{const n=node('label','',label);n.append(control);return n};

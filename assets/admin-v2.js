@@ -6,9 +6,9 @@ import {
   parseBackup,
   validateApp,
 } from './model.js';
-import { getStore, mode } from './store-v2.js?v=20261224-topics';
+import { getStore, mode } from './store-v2.js?v=20261231-atlas';
 import { appCard, node } from './ui.js';
-import { setupCmsAdmin } from './cms-admin.js?v=20261224-topics';
+import { setupCmsAdmin } from './cms-admin.js?v=20261231-atlas';
 
 const byId = (id) => document.getElementById(id);
 const iconLabels = [
