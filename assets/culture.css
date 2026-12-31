@@ -318,3 +318,7 @@ body[data-home-loading] > #main{min-height:100svh;display:grid;place-items:cente
 .culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy::before{display:none}
 .culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy h1 b{background:none;background-clip:border-box;filter:none;color:var(--c3-ink)}
 .culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy h1 span{margin:0}
+
+/* Atlas: locally hosted Inter covers Vietnamese consistently on Windows and mobile. */
+.culture3[data-culture-layout="atlas"] .c3-hero h1 span,.culture3[data-culture-layout="atlas"] .c3-section-head h2,.culture3[data-culture-layout="atlas"] .c3-noir-profile h2{font-family:Inter,system-ui,sans-serif;font-weight:750;letter-spacing:-.035em}
+.culture3[data-culture-layout="atlas"] .c3-hero h1 span{font-weight:720;line-height:1.13}

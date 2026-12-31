@@ -85,3 +85,6 @@ html[data-site-portal="atlas"] .app-card .action:hover{background:var(--accent);
 html[data-site-portal="atlas"] .app-card .action.download{background:var(--accent);color:var(--bg)}
 html[data-site-portal="atlas"] .app-card .action:focus-visible{outline-color:var(--accent)}
 html[data-site-portal="atlas"] .app-card .app-type{background:var(--accent);color:var(--bg);border-radius:0 0 0 8px}
+
+/* Use the same Vietnamese font for Atlas subpage headings. */
+html[data-site-portal="atlas"] .page-content h1{font-family:Inter,system-ui,sans-serif;font-weight:750;letter-spacing:-.035em}
