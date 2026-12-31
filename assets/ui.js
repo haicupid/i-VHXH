@@ -160,6 +160,10 @@ export function appCard(app, { showMissing = false } = {}) {
     image.addEventListener('error', () => image.remove(), { once: true });
     article.append(image);
   }
+  const placeholder = node('div', 'card-art-placeholder');
+  placeholder.setAttribute('aria-hidden', 'true');
+  placeholder.append(icon(icons.includes(app.icon) ? app.icon : 'grid', 54));
+  article.append(placeholder);
   const cardBody = node('div', 'card-body');
   if (app.showDownload)
     cardBody.append(node('span', 'app-type', 'Phần mềm Windows'));

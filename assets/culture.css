@@ -322,3 +322,48 @@ body[data-home-loading] > #main{min-height:100svh;display:grid;place-items:cente
 /* Atlas: locally hosted Inter covers Vietnamese consistently on Windows and mobile. */
 .culture3[data-culture-layout="atlas"] .c3-hero h1 span,.culture3[data-culture-layout="atlas"] .c3-section-head h2,.culture3[data-culture-layout="atlas"] .c3-noir-profile h2{font-family:Inter,system-ui,sans-serif;font-weight:750;letter-spacing:-.035em}
 .culture3[data-culture-layout="atlas"] .c3-hero h1 span{font-weight:720;line-height:1.13}
+
+/* Heritage Atlas 2.0 — brand first, two clear entry points, compact editorial cover. */
+.culture3[data-culture-layout="atlas"] .c3-hero{min-height:340px;grid-template-columns:minmax(0,1.28fr) minmax(0,.72fr)}
+.culture3[data-culture-layout="atlas"] .c3-hero-body{padding:28px 16px 28px 38px}
+.culture3[data-culture-layout="atlas"] .c3-hero .c3-eyebrow{margin-bottom:9px;font-size:12px}
+.culture3[data-culture-layout="atlas"] .c3-hero h1{margin-bottom:0}
+.culture3[data-culture-layout="atlas"] .c3-hero h1 .c3-hero-brand{display:block;color:var(--c3-title);font-size:clamp(50px,6.7vw,94px);font-weight:850;line-height:.99;letter-spacing:-.063em;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;margin-bottom:12px;text-shadow:0 4px 24px #001b2350}
+.culture3[data-culture-layout="atlas"] .c3-hero h1 .c3-hero-tagline{font-size:clamp(26px,3.15vw,42px);line-height:1.14;letter-spacing:-.035em;font-weight:700}
+.culture3[data-culture-layout="atlas"] .c3-hero p{margin:13px 0 17px;line-height:1.55}
+.culture3[data-culture-layout="atlas"] .c3-hero .c3-hero-work{background:var(--c3-heroBg);color:#fff;border:1px solid #ffffffa8;text-decoration:none;min-height:44px;padding:10px 17px;box-shadow:0 2px 8px #071c1825}
+.culture3[data-culture-layout="atlas"] .c3-hero .c3-hero-work:hover{background:#ffffff20}
+.culture3[data-culture-layout="atlas"] .c3-hero .secondary{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;box-shadow:none}
+.culture3[data-culture-layout="atlas"] .c3-tab{font-size:15px;min-height:46px}
+.culture3[data-culture-layout="atlas"] .c3-section{margin-top:32px}
+.culture3[data-culture-layout="atlas"] .c3-hero .c3-buttons{align-items:center}
+.culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy{padding:16px 22px}
+.culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy h1 b{font-size:clamp(27px,3.5vw,44px);font-weight:850}
+.culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy h1 span{font-size:14px}
+@container(max-width:930px){.culture3[data-culture-layout="atlas"] .c3-hero{grid-template-columns:1fr;min-height:330px}.culture3[data-culture-layout="atlas"] .c3-hero-body{padding:28px;max-width:620px}}
+@container(max-width:640px){
+ .culture3[data-culture-layout="atlas"] .c3-hero{min-height:0}
+ .culture3[data-culture-layout="atlas"] .c3-hero-body{padding:24px 20px}
+ .culture3[data-culture-layout="atlas"] .c3-hero h1 .c3-hero-brand{font-size:clamp(44px,13vw,66px);margin-bottom:12px}
+ .culture3[data-culture-layout="atlas"] .c3-hero h1 .c3-hero-tagline{font-size:clamp(24px,6.5vw,32px)}
+ .culture3[data-culture-layout="atlas"] .c3-hero .c3-buttons{display:grid;grid-template-columns:1fr;gap:8px;max-width:370px}
+ .culture3[data-culture-layout="atlas"] .c3-hero .c3-btn{font-size:14px;min-height:44px}
+ .culture3[data-culture-layout="atlas"] .c3-tab{font-size:13px}
+ .culture3[data-culture-layout="atlas"] .c3-section{margin-top:26px}
+}
+/* Keep the operational launcher above the fold on common desktop screens. */
+.culture3[data-culture-layout="atlas"] .c3-work>.c3-section-head{padding-bottom:8px;margin-bottom:10px;margin-top:0}
+.culture3[data-culture-layout="atlas"] .c3-work>.c3-section-head p{margin-top:4px}
+.culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy{padding:12px 16px}
+.culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy h1{margin-bottom:4px}
+.culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy h1 b{font-size:30px}
+
+/* Warm editorial text: avoid an all-green page while preserving photos and selected controls. */
+.culture3[data-culture-layout="atlas"]{
+ --c3-ink:#2d2929;--c3-muted:#585251;--c3-heading-accent:#8b1927;
+}
+.culture3[data-culture-layout="atlas"][data-scheme="dark"]{
+ --c3-ink:#f7f2ef;--c3-muted:#d2c9c5;--c3-heading-accent:#ffa1a8;
+}
+.culture3[data-culture-layout="atlas"] .c3-work .c3-legacy>.hero .hero-copy h1 b{color:var(--c3-heading-accent)}
+.culture3[data-culture-layout="atlas"] .c3-editable-card.c3-village:not(.has-photo) strong{color:var(--card-title-color,var(--c3-ink))}
